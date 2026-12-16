@@ -10,6 +10,7 @@ VERSION = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(en
 datas = [
     (str(ROOT / "kova" / "static"), "kova/static"),
     (str(ROOT / "kova" / "train_script.py"), "kova"),
+    (str(ROOT / "kova" / "eval_script.py"), "kova"),
 ] + [(str(PKG / ico), ".") for ico in ("kova.ico", "kova-rag.ico", "kova-lora.ico")]
 binaries, hidden = [], []
 for pkg in ("webview", "ddgs", "mcp", "uvicorn", "clr_loader", "pythonnet", "lxml", "primp", "fake_useragent"):
