@@ -16,7 +16,7 @@ APPS = {
              "settings": ["models", "soul", "personas", "secrets", "advanced"]},
     "rag": {"name": "Kova RAG", "exe": "Kova RAG.exe", "port": 7870, "views": ["chat", "knowledge"],
             "settings": ["models", "secrets"]},
-    "lora": {"name": "Kova LoRA", "exe": "Kova LoRA.exe", "port": 7880, "views": ["training", "evals", "insight", "hub"],
+    "lora": {"name": "Kova LoRA", "exe": "Kova LoRA.exe", "port": 7880, "views": ["training", "mymodels", "evals", "insight", "hub"],
              "settings": ["models", "secrets"]},
 }
 
