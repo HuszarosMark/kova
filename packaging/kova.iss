@@ -2,7 +2,7 @@
 ; One installer, three programs (selectable): Kova, Kova RAG, Kova LoRa – they share one runtime folder.
 #define AppName "Kova"
 #ifndef AppVersion
-  #define AppVersion "0.6.0"
+  #define AppVersion "0.6.1"
 #endif
 
 [Setup]
