@@ -17,9 +17,9 @@ APPS = {
              "settings": ["models", "soul", "personas", "secrets", "advanced"]},
     "rag": {"name": "Kova RAG", "exe": "Kova RAG.exe", "port": 7870, "views": ["chat", "knowledge"],
             "settings": ["models", "secrets"]},
-    "lora": {"name": "Kova LoRA", "exe": "Kova LoRA.exe", "port": 7880, "views": ["training", "mymodels", "evals", "insight", "hub"],
+    "lora": {"name": "Kova LoRA", "exe": "Kova LoRA.exe", "port": 7880, "views": ["training", "mymodels", "evals", "insight", "inspect", "hub"],
              "settings": ["models", "secrets"]},
-    "builder": {"name": "Kova LLM Builder", "exe": "Kova LLM Builder.exe", "port": 7890, "views": ["builder", "mymodels"],
+    "builder": {"name": "Kova LLM Builder", "exe": "Kova LLM Builder.exe", "port": 7890, "views": ["builder", "mymodels", "inspect"],
                 "settings": ["models", "secrets"]},
 }
 
