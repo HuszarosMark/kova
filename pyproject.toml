@@ -1,6 +1,6 @@
 [project]
 name = "kova"
-version = "0.8.0"
+version = "0.9.0"
 description = "Kova – local-first agent harness for local LLMs (OpenAI-compatible), with MCP, memory, skills, subagents and self-verification"
 requires-python = ">=3.11"
 dependencies = [
@@ -20,6 +20,7 @@ kova = "kova.__main__:main"
 kova-desktop = "kova.desktop:main"
 kova-rag = "kova.desktop:main_rag"
 kova-lora = "kova.desktop:main_lora"
+kova-builder = "kova.desktop:main_builder"
 
 [build-system]
 requires = ["hatchling"]

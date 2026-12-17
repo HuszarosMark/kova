@@ -1,5 +1,5 @@
 # PyInstaller spec – build with:  uv run pyinstaller packaging/kova.spec --noconfirm
-# One shared runtime folder, three programs: Kova.exe, Kova RAG.exe, Kova LoRA.exe
+# One shared runtime folder, four programs: Kova.exe, Kova RAG.exe, Kova LoRA.exe, Kova LLM Builder.exe
 import re
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
@@ -11,7 +11,8 @@ datas = [
     (str(ROOT / "kova" / "static"), "kova/static"),
     (str(ROOT / "kova" / "train_script.py"), "kova"),
     (str(ROOT / "kova" / "eval_script.py"), "kova"),
-] + [(str(PKG / ico), ".") for ico in ("kova.ico", "kova-rag.ico", "kova-lora.ico")]
+    (str(ROOT / "kova" / "build_script.py"), "kova"),
+] + [(str(PKG / ico), ".") for ico in ("kova.ico", "kova-rag.ico", "kova-lora.ico", "kova-builder.ico")]
 binaries, hidden = [], []
 for pkg in ("webview", "ddgs", "mcp", "uvicorn", "clr_loader", "pythonnet", "lxml", "primp", "fake_useragent"):
     try:
@@ -44,7 +45,8 @@ def version_file(name: str, desc: str) -> str:
 
 PROGRAMS = [("Kova", "kova_desktop.py", "kova.ico", "Kova – local agent harness"),
             ("Kova RAG", "kova_rag.py", "kova-rag.ico", "Kova RAG – knowledge bases for local models"),
-            ("Kova LoRA", "kova_lora.py", "kova-lora.ico", "Kova LoRA – LoRA fine-tuning for local models")]
+            ("Kova LoRA", "kova_lora.py", "kova-lora.ico", "Kova LoRA – LoRA fine-tuning for local models"),
+            ("Kova LLM Builder", "kova_builder.py", "kova-builder.ico", "Kova LLM Builder – build small language models")]
 exes = []
 for name, script, ico, desc in PROGRAMS:
     # same runtime + modules, only the entry script differs

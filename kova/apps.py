@@ -1,8 +1,9 @@
-"""The three Kova programs share one code base and one data folder (~/.kova); each shows its own part of the UI.
+"""The four Kova programs share one code base and one data folder (~/.kova); each shows its own part of the UI.
 
   Kova       – agent chat, extensions, model hub, connections
   Kova RAG   – knowledge bases: sources, indexing, search, research chat (reasoning + web)
   Kova LoRA  – LoRA fine-tuning: base model picker (hub), datasets, training, Ollama export
+  Kova LLM Builder – design and train small models (inherit / distill / from scratch), size advisor, GGUF for Ollama
 """
 from __future__ import annotations
 
@@ -18,6 +19,8 @@ APPS = {
             "settings": ["models", "secrets"]},
     "lora": {"name": "Kova LoRA", "exe": "Kova LoRA.exe", "port": 7880, "views": ["training", "mymodels", "evals", "insight", "hub"],
              "settings": ["models", "secrets"]},
+    "builder": {"name": "Kova LLM Builder", "exe": "Kova LLM Builder.exe", "port": 7890, "views": ["builder", "mymodels"],
+                "settings": ["models", "secrets"]},
 }
 
 APP = os.environ.get("KOVA_APP", "core")
