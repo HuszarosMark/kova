@@ -1,5 +1,5 @@
 # PyInstaller spec – build with:  uv run pyinstaller packaging/kova.spec --noconfirm
-# One shared runtime folder, three programs: Kova.exe, Kova RAG.exe, Kova LoRa.exe
+# One shared runtime folder, three programs: Kova.exe, Kova RAG.exe, Kova LoRA.exe
 import re
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
@@ -44,7 +44,7 @@ def version_file(name: str, desc: str) -> str:
 
 PROGRAMS = [("Kova", "kova_desktop.py", "kova.ico", "Kova – local agent harness"),
             ("Kova RAG", "kova_rag.py", "kova-rag.ico", "Kova RAG – knowledge bases for local models"),
-            ("Kova LoRa", "kova_lora.py", "kova-lora.ico", "Kova LoRa – LoRA fine-tuning for local models")]
+            ("Kova LoRA", "kova_lora.py", "kova-lora.ico", "Kova LoRA – LoRA fine-tuning for local models")]
 exes = []
 for name, script, ico, desc in PROGRAMS:
     # same runtime + modules, only the entry script differs

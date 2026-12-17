@@ -136,7 +136,7 @@ def _disk_mtime() -> float:
 
 
 def load() -> dict:
-    """Cached config; re-read when another Kova program (Kova RAG / Kova LoRa) changed the file."""
+    """Cached config; re-read when another Kova program (Kova RAG / Kova LoRA) changed the file."""
     global _config, _mtime
     with _lock:
         if _config is not None and _disk_mtime() != _mtime:

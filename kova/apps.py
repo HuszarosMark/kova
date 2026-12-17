@@ -1,8 +1,8 @@
 """The three Kova programs share one code base and one data folder (~/.kova); each shows its own part of the UI.
 
   Kova       – agent chat, extensions, model hub, connections
-  Kova RAG   – knowledge bases: sources, indexing, search, question answering
-  Kova LoRa  – LoRA fine-tuning: base model picker (hub), datasets, training, Ollama export
+  Kova RAG   – knowledge bases: sources, indexing, search, research chat (reasoning + web)
+  Kova LoRA  – LoRA fine-tuning: base model picker (hub), datasets, training, Ollama export
 """
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ from pathlib import Path
 APPS = {
     "core": {"name": "Kova", "exe": "Kova.exe", "port": 7860, "views": ["chat", "extensions", "hub"],
              "settings": ["models", "soul", "personas", "secrets", "advanced"]},
-    "rag": {"name": "Kova RAG", "exe": "Kova RAG.exe", "port": 7870, "views": ["knowledge"],
+    "rag": {"name": "Kova RAG", "exe": "Kova RAG.exe", "port": 7870, "views": ["chat", "knowledge"],
             "settings": ["models", "secrets"]},
-    "lora": {"name": "Kova LoRa", "exe": "Kova LoRa.exe", "port": 7880, "views": ["training", "evals", "insight", "hub"],
+    "lora": {"name": "Kova LoRA", "exe": "Kova LoRA.exe", "port": 7880, "views": ["training", "evals", "insight", "hub"],
              "settings": ["models", "secrets"]},
 }
 

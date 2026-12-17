@@ -1,17 +1,17 @@
 ; Inno Setup script – build with: iscc packaging\kova.iss  (after PyInstaller)
-; One installer, three programs (selectable): Kova, Kova RAG, Kova LoRa – they share one runtime folder.
+; One installer, three programs (selectable): Kova, Kova RAG, Kova LoRA – they share one runtime folder.
 #define AppName "Kova"
 #ifndef AppVersion
-  #define AppVersion "0.6.1"
+  #define AppVersion "0.7.0"
 #endif
 
 [Setup]
 AppId={{6F2C7A1E-4B7D-4E3A-9C55-2B1D0E8A7A0BA}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName=Kova {#AppVersion} (Kova, Kova RAG, Kova LoRa)
+AppVerName=Kova {#AppVersion} (Kova, Kova RAG, Kova LoRA)
 AppPublisher=Kova
-AppComments=Helyi agent harness, tudásbázis és LoRA tanítás helyi LLM-ekhez
+AppComments=Agent harness, knowledge bases and LoRA training for local LLMs
 DefaultDirName={localappdata}\Programs\Kova
 DefaultGroupName=Kova
 DisableProgramGroupPage=yes
@@ -30,17 +30,16 @@ ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 
 [Languages]
-Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Types]
-Name: "full"; Description: "Mindhárom program"
-Name: "custom"; Description: "Egyéni választás"; Flags: iscustom
+Name: "full"; Description: "All three programs"
+Name: "custom"; Description: "Custom selection"; Flags: iscustom
 
 [Components]
-Name: "core"; Description: "Kova – agent, chat, bővítmények, modellek"; Types: full custom
-Name: "rag"; Description: "Kova RAG – tudásbázisok, dokumentumokból válaszol"; Types: full
-Name: "lora"; Description: "Kova LoRa – LoRA tanítás, exportálás Ollamába"; Types: full
+Name: "core"; Description: "Kova – agent, chat, extensions, models"; Types: full custom
+Name: "rag"; Description: "Kova RAG – knowledge bases, research chat with web search"; Types: full
+Name: "lora"; Description: "Kova LoRA – LoRA training, evaluation, llama.cpp/Ollama export"; Types: full
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -50,23 +49,27 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\build\dist\Kova\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\build\dist\Kova\Kova.exe"; DestDir: "{app}"; Components: core; Flags: ignoreversion
 Source: "..\build\dist\Kova\Kova RAG.exe"; DestDir: "{app}"; Components: rag; Flags: ignoreversion
-Source: "..\build\dist\Kova\Kova LoRa.exe"; DestDir: "{app}"; Components: lora; Flags: ignoreversion
+Source: "..\build\dist\Kova\Kova LoRA.exe"; DestDir: "{app}"; Components: lora; Flags: ignoreversion
 
 [InstallDelete]
 ; a component unticked on reinstall is removed
 Type: files; Name: "{app}\Kova RAG.exe"; Check: not WizardIsComponentSelected('rag')
-Type: files; Name: "{app}\Kova LoRa.exe"; Check: not WizardIsComponentSelected('lora')
+Type: files; Name: "{app}\Kova LoRA.exe"; Check: not WizardIsComponentSelected('lora')
 Type: files; Name: "{app}\Kova.exe"; Check: not WizardIsComponentSelected('core')
+; 0.7.0 renamed "Kova LoRa" to "Kova LoRA": drop the old exe and shortcuts first so the new spelling is used
+Type: files; Name: "{app}\Kova LoRa.exe"
+Type: files; Name: "{autoprograms}\Kova LoRa.lnk"
+Type: files; Name: "{autodesktop}\Kova LoRa.lnk"
 
 [Icons]
 Name: "{autoprograms}\Kova"; Filename: "{app}\Kova.exe"; AppUserModelID: "Kova.core"; Components: core
 Name: "{autoprograms}\Kova RAG"; Filename: "{app}\Kova RAG.exe"; AppUserModelID: "Kova.rag"; Components: rag
-Name: "{autoprograms}\Kova LoRa"; Filename: "{app}\Kova LoRa.exe"; AppUserModelID: "Kova.lora"; Components: lora
+Name: "{autoprograms}\Kova LoRA"; Filename: "{app}\Kova LoRA.exe"; AppUserModelID: "Kova.lora"; Components: lora
 Name: "{autodesktop}\Kova"; Filename: "{app}\Kova.exe"; AppUserModelID: "Kova.core"; Components: core; Tasks: desktopicon
 Name: "{autodesktop}\Kova RAG"; Filename: "{app}\Kova RAG.exe"; AppUserModelID: "Kova.rag"; Components: rag; Tasks: desktopicon
-Name: "{autodesktop}\Kova LoRa"; Filename: "{app}\Kova LoRa.exe"; AppUserModelID: "Kova.lora"; Components: lora; Tasks: desktopicon
+Name: "{autodesktop}\Kova LoRA"; Filename: "{app}\Kova LoRA.exe"; AppUserModelID: "Kova.lora"; Components: lora; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Kova.exe"; Description: "{cm:LaunchProgram,Kova}"; Components: core; Flags: nowait postinstall skipifsilent
 Filename: "{app}\Kova RAG.exe"; Description: "{cm:LaunchProgram,Kova RAG}"; Components: rag; Flags: nowait postinstall skipifsilent unchecked
-Filename: "{app}\Kova LoRa.exe"; Description: "{cm:LaunchProgram,Kova LoRa}"; Components: lora; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{app}\Kova LoRA.exe"; Description: "{cm:LaunchProgram,Kova LoRA}"; Components: lora; Flags: nowait postinstall skipifsilent unchecked
