@@ -67,6 +67,7 @@
         },
         "kova.webAccess": { "type": "boolean", "default": true, "description": "Allow web search and reading web pages." },
         "kova.includeEditorContext": { "type": "boolean", "default": true, "description": "Send the open file's name and the selected text with each message." },
+        "kova.saveBeforeSend": { "type": "boolean", "default": true, "description": "Save unsaved files of the open folder before each message. Kova reads and changes the files on disk, so unsaved editor changes would be invisible to it, and saving them later would overwrite its changes." },
         "kova.installPath": { "type": "string", "default": "", "description": "Kova's install folder. Empty: %LOCALAPPDATA%\\Programs\\Kova." },
         "kova.serverUrl": { "type": "string", "default": "", "description": "Use an already running Kova server (e.g. http://127.0.0.1:7860) instead of starting one." },
         "kova.serverCommand": { "type": "string", "default": "", "description": "Advanced: command that starts a headless Kova server (for running Kova from source). {port} and {pid} are replaced." }

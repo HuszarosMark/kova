@@ -27,7 +27,8 @@ The extension is a thin client. It starts a headless Kova server from your insta
 | **Problems** | The *Problems* button adds the open file's errors and warnings to your message. |
 | **Images** | Paste them (`Ctrl+V`), drop them on the panel, or use *Image*. |
 | **Approvals** | A file change opens as a diff (current ↔ proposed) before you decide. *Allow* runs it once, *Always in this chat* stops asking for that tool, *Deny* refuses it. Add a note to tell Kova why. |
-| **Changed files** | After each turn Kova lists the files it changed. Click one to open it. *Undo these changes* restores every file changed in that turn, and in later turns, to how it was before. |
+| **Changed files** | After each turn Kova lists the files it changed. Click one to open it, or *show changes* for a diff of what the turn changed. *Undo these changes* restores every file changed in that turn, and in later turns, to how it was before. |
+| **Unsaved files** | Kova works on the files on disk. Before each message the folder's unsaved files are saved (`kova.saveBeforeSend`), so Kova sees what you see and your editor shows Kova's changes. If you edit a file while Kova changes it, VS Code offers to compare the two. |
 | **History** | The history button in the panel title lists the chats of the open folder. |
 
 Undo works through Kova's own file snapshots, not VS Code's `Ctrl+Z`: Kova writes the files to disk, so the editor's undo history does not contain its changes.
@@ -42,6 +43,7 @@ The model, permission mode, file access and web switch are also in the panel's t
 | `kova.permissionMode` | `ask` | `plan` (read only), `ask` (every change and command asks), `auto_edit` (changes inside the folder are applied, commands ask), `yolo` (nothing asks). |
 | `kova.webAccess` | `true` | Web search and reading web pages. Off: the web tools are not offered to the model at all. |
 | `kova.includeEditorContext` | `true` | Send the open file and selection with each message. |
+| `kova.saveBeforeSend` | `true` | Save the open folder's unsaved files before each message. Off: Kova does not see unsaved edits, and saving an editor after Kova changed the file overwrites Kova's change. |
 | `kova.installPath` | empty | Kova's install folder. |
 | `kova.serverUrl` | empty | Use a Kova server that is already running, for example the Kova app's own at `http://127.0.0.1:7860`, instead of starting one. |
 | `kova.serverCommand` | empty | For developers: a command that starts a headless Kova server, for example from source. `{port}` and `{pid}` are replaced. |
@@ -82,3 +84,5 @@ The server accepts browser requests only from VS Code webviews (`vscode-webview:
 | No models in the list | Set up a provider or an engine model in the Kova app first. |
 | The model ignores images or says it cannot see them | The model has no vision. Use a vision model with its `mmproj`. |
 | A command asks although the mode is YOLO | File access is `workspace`: see above. |
+| A command asks in *Auto-edit* | Auto-edit applies file changes by itself, but commands always ask. *Always in this chat* stops it for the chat. |
+| Kova says it changed a file, but the editor shows the old text | The editor had unsaved changes, so VS Code did not reload it. Keep `kova.saveBeforeSend` on, or use *File: Revert File* to load the version on disk. |
