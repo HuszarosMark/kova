@@ -13,6 +13,8 @@ datas = [
     (str(ROOT / "kova" / "eval_script.py"), "kova"),
     (str(ROOT / "kova" / "build_script.py"), "kova"),
     (str(ROOT / "kova" / "probe_script.py"), "kova"),
+    (str(ROOT / "kova" / "hf_export.py"), "kova"),
+    (str(ROOT / "kova" / "textclean.py"), "kova"),
 ] + [(str(PKG / ico), ".") for ico in ("kova.ico", "kova-rag.ico", "kova-lora.ico", "kova-builder.ico")]
 binaries, hidden = [], []
 for pkg in ("webview", "ddgs", "mcp", "uvicorn", "clr_loader", "pythonnet", "lxml", "primp", "fake_useragent"):
