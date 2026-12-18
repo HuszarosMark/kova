@@ -1,20 +1,21 @@
-# Kova for VS Code
+# Kova Agent for VS Code
 
 Kova's agent as a chat panel in VS Code. It works with your local or open-weight models: it writes and edits code, runs PowerShell, searches the web and reads images, and your permission settings decide what it may do without asking.
 
-The extension is a thin client. It starts a headless Kova server from your installed Kova and talks to it over `127.0.0.1`. The models, providers, MCP servers, skills, memory and knowledge bases are the ones you set up in the Kova app.
+The extension is the VS Code side of [Kova](https://github.com/HuszarosMark/kova), a free, open-source (MIT) Windows desktop suite for running, grounding, fine-tuning and building open-weight language models on your own hardware. The extension starts a headless Kova server from your installed Kova and talks to it over `127.0.0.1`. The models, providers, MCP servers, skills, memory and knowledge bases are the ones you set up in the Kova app. Nothing is sent anywhere except to the model servers you configure.
 
 ## Requirements
 
-- **Kova 0.13.0 or later**, installed. The default location is `%LOCALAPPDATA%\Programs\Kova`; set `kova.installPath` if yours is elsewhere.
-- A model set up in Kova (*Settings › Providers*, or the Kova engine).
+- **Windows** and the **Kova app, 0.13.0 or later**. Download `Kova-Setup-<version>.exe` from the [latest release](https://github.com/HuszarosMark/kova/releases/latest) and run it; it needs no administrator rights. If Kova is missing, the panel shows these steps with a *Download Kova* button.
+- The default install folder is `%LOCALAPPDATA%\Programs\Kova`. If yours is elsewhere, use *Kova is installed elsewhere…* in the panel, or set `kova.installPath`.
+- A model set up in Kova (*Settings › Providers*, or the built-in Kova engine): llama.cpp, Ollama, LM Studio, vLLM or any OpenAI-compatible server, also on another PC in your network.
 - To read images, a vision model. For a Kova engine model this means a GGUF with its `mmproj` projector loaded. A text-only model cannot read images.
 
 ## Install
 
-1. Download `kova-<version>.vsix` from the Kova release.
-2. In VS Code, open the Extensions view, then **…** › **Install from VSIX…** and choose the file.
-   From a terminal you can run instead: `code --install-extension kova-0.13.0.vsix`
+1. Install the Kova app (see above).
+2. In VS Code, open the Extensions view (`Ctrl+Shift+X`), search for **Kova Agent** and click *Install*. The extension is also on [Open VSX](https://open-vsx.org/), for VSCodium, Cursor and other VS Code–based editors.
+   Without a marketplace: download `kova-<version>.vsix` from the [release](https://github.com/HuszarosMark/kova/releases/latest), then in the Extensions view **…** › **Install from VSIX…**.
 3. Click the Kova icon in the activity bar.
 
 ## Using it
@@ -71,6 +72,7 @@ The server enforces the file-access setting, not the panel:
 | Kova: Add problems of the open file to the chat | Same as the *Problems* button. |
 | Kova: Restart the Kova server | Stops the server and starts a new one. |
 | Kova: Show the server log | The server's output and startup errors. |
+| Kova: Download the Kova app | Opens the latest Kova release. |
 
 ## How it works
 

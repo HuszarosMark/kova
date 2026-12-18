@@ -112,7 +112,8 @@ environment are kept. Uninstalling removes the programs and their tools; your da
 
 ### VS Code extension
 
-Each release also has `kova-<version>.vsix`, the Kova chat panel for VS Code. Install Kova first, then in VS Code:
+The Kova chat panel for VS Code is **Kova Agent** in the Extensions view (Visual Studio Marketplace and Open VSX).
+Install Kova first, then search for *Kova Agent* and install it; each release also has `kova-<version>.vsix` for
 *Extensions* › **…** › *Install from VSIX…*. The extension starts Kova's server itself and uses your models and
 settings. You choose whether it may change files only in the open folder or anywhere. Details:
 [vscode/README.md](vscode/README.md).
