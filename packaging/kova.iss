@@ -2,7 +2,7 @@
 ; One installer, four programs (selectable): Kova, Kova RAG, Kova LoRA, Kova LLM Builder – they share one runtime folder.
 #define AppName "Kova"
 #ifndef AppVersion
-  #define AppVersion "0.13.6"
+  #define AppVersion "0.13.7"
 #endif
 
 [Setup]
@@ -11,6 +11,10 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName=Kova {#AppVersion} (Kova, Kova RAG, Kova LoRA, Kova LLM Builder)
 AppPublisher=Kova
+VersionInfoProductName=Kova
+VersionInfoProductVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
+VersionInfoDescription=Kova setup
 AppComments=Agent harness, knowledge bases, LoRA training and a small-model builder for local LLMs
 DefaultDirName={localappdata}\Programs\Kova
 DefaultGroupName=Kova
