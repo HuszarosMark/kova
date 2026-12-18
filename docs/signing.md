@@ -5,7 +5,7 @@
 > accepted by SignPath Foundation and the repository secret and variable are set.
 
 
-Kova's release files are signed through [SignPath Foundation](https://signpath.org), which gives open-source
+Flintbox's release files are signed through [SignPath Foundation](https://signpath.org), which gives open-source
 projects a free code-signing certificate. Windows then shows the publisher instead of *Unknown Publisher*, and
 Microsoft Defender SmartScreen builds reputation for the signed files over time.
 
@@ -37,7 +37,7 @@ variable `SIGNPATH_ORGANIZATION_ID` exists.
 
 ## One-time setup
 
-SignPath Foundation accepts projects that are open source (OSI licence: Kova uses MIT), public, actively maintained,
+SignPath Foundation accepts projects that are open source (OSI licence: Flintbox uses MIT), public, actively maintained,
 already released and built on a CI system. The README carries the required *Code signing policy* section.
 
 1. **Make the repository public** and keep at least one release published.
@@ -45,7 +45,7 @@ already released and built on a CI system. The README carries the required *Code
 3. **Apply** at [signpath.org/apply](https://signpath.org/apply). Give the repository address, the release page and
    the README's *Code signing policy* section. Approval takes a while; SignPath may ask questions.
 4. When accepted, SignPath creates an organization for the project. In SignPath:
-   - create (or check) the **project** with slug `kova` and connect it to this GitHub repository as a trusted build
+   - create (or check) the **project** with slug `flintbox` and connect it to this GitHub repository as a trusted build
      system (*GitHub.com*), following SignPath's instructions;
    - create two **artifact configurations** with the slugs `programs` and `installer`, pasting
      [`packaging/signpath/programs.xml`](../packaging/signpath/programs.xml) and
@@ -55,7 +55,7 @@ already released and built on a CI system. The README carries the required *Code
 5. In GitHub (*Settings › Secrets and variables › Actions*):
    - secret `SIGNPATH_API_TOKEN`: the API token;
    - variable `SIGNPATH_ORGANIZATION_ID`: the organization id;
-   - variables `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_POLICY_SLUG` only if they differ from `kova` and
+   - variables `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_POLICY_SLUG` only if they differ from `flintbox` and
      `release-signing`.
 6. Run the workflow once by hand and approve both requests. Check the result: in the downloaded installer's
    *Properties › Digital Signatures* the signer is SignPath Foundation.
@@ -64,11 +64,11 @@ already released and built on a CI system. The README carries the required *Code
 
 - Sign only files built by the workflow from this repository. Third-party programs (uv, Git, Node.js, ripgrep,
   llama.cpp, Python libraries) are shipped as they are and keep their own signatures.
-- Every signed file carries the product name `Kova` and the release's version (set by `packaging/kova.spec` and
-  `packaging/kova.iss`); SignPath checks both.
+- Every signed file carries the product name `Flintbox` and the release's version (set by `packaging/flintbox.spec` and
+  `packaging/flintbox.iss`); SignPath checks both.
 - Every signing request is approved by hand. Do not automate approvals.
-- The policy forbids hacking tools, malware and unwanted programs, and requires that Kova sends data only where the
-  user asks (see the README's *Privacy* paragraph). A change to what Kova sends over the network needs a matching
+- The policy forbids hacking tools, malware and unwanted programs, and requires that Flintbox sends data only where the
+  user asks (see the README's *Privacy* paragraph). A change to what Flintbox sends over the network needs a matching
   change there.
 
-The uninstaller that Inno Setup writes into the install folder is not signed; it runs only when you uninstall Kova.
+The uninstaller that Inno Setup writes into the install folder is not signed; it runs only when you uninstall Flintbox.

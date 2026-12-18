@@ -1,8 +1,8 @@
-# Kova LLM Builder
+# Flintbox LLM Builder
 
-Kova LLM Builder builds **small language models** on your own PC: you choose how the model starts, how big it is and
+Flintbox LLM Builder builds **small language models** on your own PC: you choose how the model starts, how big it is and
 what it learns from. The result is a single **GGUF file** that runs in **Ollama** and **llama.cpp**, and it appears in
-*My models*. From there you choose the engine, and you add it to Kova's model picker by hand.
+*My models*. From there you choose the engine, and you add it to Flintbox's model picker by hand.
 
 Recent small open models know a lot for their size, so the Builder reuses that knowledge: a **teacher** model (Qwen 3.5
 or Qwen 3) passes it on through its layers, its output distribution or its writing.
@@ -21,8 +21,8 @@ or Qwen 3) passes it on through its layers, its output distribution or its writi
 8. [Model inspector](#8--model-inspector)
 9. [Requirements](#requirements)
 
-Related: [Kova engine](engine.md) (running the result) · [Kova LoRA](lora.md) (fine-tuning existing models) ·
-[Kova RAG](rag.md) (knowledge bases as training data) · [Troubleshooting](troubleshooting.md#training-kova-lora-llm-builder)
+Related: [Flintbox engine](engine.md) (running the result) · [Flintbox LoRA](lora.md) (fine-tuning existing models) ·
+[Flintbox RAG](rag.md) (knowledge bases as training data) · [Troubleshooting](troubleshooting.md#training-flintbox-lora-llm-builder)
 
 ## 1 · How a model starts
 
@@ -57,7 +57,7 @@ can run the result. Removing layers damages the model; the training afterwards h
 |---|---|---|
 | **Qwen 3.5 / 3.6 hybrid** (default) | Gated DeltaNet + gated full attention, 3:1 | The architecture of Qwen 3.5 and Qwen 3.6 (`qwen35` in GGUF). Linear attention keeps the KV cache small for long contexts. Teachers: Qwen3.5-0.8B / 2B / 4B. |
 | **Qwen 3 (dense)** | Standard attention with QK-norm and GQA | Simpler and widely supported. Teachers: Qwen3-0.6B / 1.7B. |
-| **Llama (mini)** | Standard attention | Only for *from scratch*, with Kova's own tokenizer. The most widely supported layout. |
+| **Llama (mini)** | Standard attention | Only for *from scratch*, with Flintbox's own tokenizer. The most widely supported layout. |
 
 **Qwen 3.6** is released only as 27B and 35B-A3B models, which are far too big to be a teacher on a home GPU. It shares
 its architecture with Qwen 3.5, so a Builder model in the hybrid layout is a "Qwen 3.6-type" model, taught by a small
@@ -100,9 +100,9 @@ T4, L4, A100, H100…) or enter its VRAM and bf16 TFLOPS. All the numbers are es
 
 Text phase (pretraining / healing), any combination of:
 
-- **Your files and folders:** txt, md, pdf, docx, source code. They are read the same way as in Kova RAG.
-- **Kova RAG knowledge bases:** the already extracted text of their documents and websites.
-- **Web sites:** paste any address. It is crawled completely, the same way Kova RAG does it: every page below that
+- **Your files and folders:** txt, md, pdf, docx, source code. They are read the same way as in Flintbox RAG.
+- **Flintbox RAG knowledge bases:** the already extracted text of their documents and websites.
+- **Web sites:** paste any address. It is crawled completely, the same way Flintbox RAG does it: every page below that
   address on the same site, seeded by the site's sitemaps, respecting robots.txt. Per site you choose how deep to
   follow links (all pages, this page only, 1–3 links deep) and the most pages to read.
 - **Any number of Hugging Face datasets**, streamed, so only as much as needed is downloaded. Each gets a **weight**;
@@ -114,7 +114,7 @@ Text phase (pretraining / healing), any combination of:
 - **Teacher-written documents.** Before training, the teacher writes explanations of topics taken from your text
   (sequence-level distillation). This is the way a *from scratch* model can learn from a teacher.
 
-Chat phase (optional): a **fine-tuning dataset** from Kova LoRA, in the same JSONL formats (messages, ShareGPT, Alpaca).
+Chat phase (optional): a **fine-tuning dataset** from Flintbox LoRA, in the same JSONL formats (messages, ShareGPT, Alpaca).
 Only the answers are trained on. The teacher can also write extra answers to its questions.
 
 ### Data quality
@@ -133,7 +133,7 @@ Only the answers are trained on. The teacher can also write extra answers to its
 **Remove duplicates** (on by default): the same document twice (ignoring case, spaces and punctuation), and long
 paragraphs that already appeared elsewhere.
 
-**Clean with the language model** (off by default): your Kova model rewrites each web page – or, if you choose *All my
+**Clean with the language model** (off by default): your Flintbox model rewrites each web page – or, if you choose *All my
 text*, every file and knowledge-base document as well – into clean running text. The content is kept word for word, in
 its original language; navigation, ads, link lists, comment forms and footers are dropped; broken lines are joined. Pages
 with no real content (a login page, a list of links) are dropped. Long documents are cleaned in pieces of about 6,000
@@ -143,7 +143,7 @@ rule-cleaned text is kept instead. This is slow – one model call per piece –
 ### Prepared data folder
 
 **Prepare data** collects every source, cleans it and saves **all the training text** into a folder you choose
-(by default `~/.kova/train/prepared/<name>`):
+(by default `~/.flintbox/train/prepared/<name>`):
 
 ```
 data/local.jsonl   files and knowledge bases   {"text", "source", "title", "path"}
@@ -203,7 +203,7 @@ knowledge bases and web sites with the rules on the fly and streams Hugging Face
 
 ### The GPU belongs to the training
 
-A local LLM must not run while the model trains. When you press **Build**, Kova:
+A local LLM must not run while the model trains. When you press **Build**, Flintbox:
 
 1. stops its own llama.cpp engine models,
 2. unloads every model Ollama has in memory,
@@ -218,12 +218,12 @@ The design assistant also pauses while a build runs.
 - GGUF: `<folder>/<name>/<name>-Q8_0.gguf`.
   - **Q8_0** is the default, because tiny models lose a lot at 4 bits.
   - F16, Q6_K, Q5_K_M and Q4_K_M are also available.
-- **My models:** run the GGUF on Kova's llama.cpp engine or import it into Ollama, then **Add to Kova** when you want to
+- **My models:** run the GGUF on Flintbox's llama.cpp engine or import it into Ollama, then **Add to Flintbox** when you want to
   chat with it. Models from scratch get their chat template written into the Ollama Modelfile automatically.
 
 ## 7 · Design assistant
 
-The assistant panel uses **the model set in Kova**, for example your local open-weight model. It sees the current design,
+The assistant panel uses **the model set in Flintbox**, for example your local open-weight model. It sees the current design,
 the hardware and the size advisor's numbers. It never recalculates these numbers itself; the program does that, so even
 a small local model stays accurate.
 
@@ -231,7 +231,7 @@ When it suggests changes, an **Apply these changes** button merges them into the
 
 ## 8 · Model inspector
 
-The **Inspector** (in the LLM Builder and in Kova LoRA; **Look inside** on a built model in *My models*) shows what
+The **Inspector** (in the LLM Builder and in Flintbox LoRA; **Look inside** on a built model in *My models*) shows what
 happens inside a language model. It is meant to make the workings of a model visible to anyone, not only to
 specialists.
 
@@ -240,7 +240,7 @@ specialists.
 | Source | Live view and attention | Weights |
 |---|---|---|
 | Built models (*My models*), downloaded Hugging Face models, any folder with `config.json` + safetensors | yes | yes |
-| GGUF files: Kova engine models, Ollama models, any `.gguf` (split files and MoE models too, any quantization) | no | yes |
+| GGUF files: Flintbox engine models, Ollama models, any `.gguf` (split files and MoE models too, any quantization) | no | yes |
 
 A GGUF file holds quantized weights for llama.cpp, so it cannot be run in PyTorch; its weights are dequantized for the
 map. That is how even a 35B model fits: only the matrix you look at is read (big matrices are sampled row by row).
@@ -271,17 +271,17 @@ description, statistics and a histogram of the values. Mixture-of-experts matric
 
 **How it runs.** A worker process in the training environment, **on the CPU only**, with half of the CPU threads, so it
 never disturbs a training run on the GPU. It keeps the opened model in RAM and quits after 15 minutes of inactivity.
-GGUF files are read with `gguf-py` from Kova's llama.cpp converter checkout (`~/.kova/tools/llama.cpp`), which the first
-GGUF export downloads. Log: `~/.kova/logs/inspector.log`.
+GGUF files are read with `gguf-py` from Flintbox's llama.cpp converter checkout (`~/.flintbox/tools/llama.cpp`), which the first
+GGUF export downloads. Log: `~/.flintbox/logs/inspector.log`.
 
 ## Requirements
 
-- Kova's training environment, the same one Kova LoRA uses (`~/.kova/train-env`, a one-time **~6 GB download**).
+- Flintbox's training environment, the same one Flintbox LoRA uses (`~/.flintbox/train-env`, a one-time **~6 GB download**).
   The installer downloads it when the *Training environment* component is selected; otherwise use *Install training
   environment* in the Builder. When this component is selected together with the Builder, setup also installs the
   Qwen 3.5 kernels (flash-linear-attention, triton-windows).
 - An NVIDIA GPU with CUDA. A CPU works for tiny tests only.
-- Nothing else: the GGUF converters and `llama-quantize` ship with Kova. Ollama is only needed to run the result in
+- Nothing else: the GGUF converters and `llama-quantize` ship with Flintbox. Ollama is only needed to run the result in
   Ollama.
 - Disk space: teachers are downloaded to the Hugging Face cache, and the token file of a long run takes about 4 bytes per
   token. Choose a training folder on a big drive in *My models*.

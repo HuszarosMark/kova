@@ -1,10 +1,10 @@
-# Builds the Kova installer and the VS Code extension on GitHub, and signs them through SignPath Foundation.
+# Builds the Flintbox installer and the VS Code extension on GitHub, and signs them through SignPath Foundation.
 #
 #   1. the four programs (PyInstaller) + bundled tools          build.ps1 -Stage exes
 #   2. sign the four programs                                    SignPath, artifact configuration "programs"
 #   3. the installer (with the signed programs) + VS Code .vsix  build.ps1 -Stage package
 #   4. sign the installer                                        SignPath, artifact configuration "installer"
-#   5. upload: workflow artifact "kova-release"; on a v* tag also a draft GitHub release
+#   5. upload: workflow artifact "flintbox-release"; on a v* tag also a draft GitHub release
 #
 # Signing runs only when the repository variable SIGNPATH_ORGANIZATION_ID is set (see docs/signing.md); without
 # it the workflow builds unsigned files. Every signing request waits for manual approval in SignPath.
@@ -61,10 +61,10 @@ jobs:
         with:
           name: programs-unsigned
           path: |
-            build/dist/Kova/Kova.exe
-            build/dist/Kova/Kova RAG.exe
-            build/dist/Kova/Kova LoRA.exe
-            build/dist/Kova/Kova LLM Builder.exe
+            build/dist/Flintbox/Flintbox.exe
+            build/dist/Flintbox/Flintbox RAG.exe
+            build/dist/Flintbox/Flintbox LoRA.exe
+            build/dist/Flintbox/Flintbox LLM Builder.exe
           if-no-files-found: error
 
       - name: Sign the programs (waits for approval in SignPath)
@@ -73,7 +73,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'kova' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'flintbox' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           artifact-configuration-slug: programs
           github-artifact-id: ${{ steps.programs.outputs.artifact-id }}
@@ -86,8 +86,8 @@ jobs:
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          Copy-Item build/signed-programs/*.exe build/dist/Kova/ -Force
-          Get-ChildItem build/dist/Kova/*.exe | ForEach-Object { $s = Get-AuthenticodeSignature $_; "{0}: {1} ({2})" -f $_.Name, $s.Status, $s.SignerCertificate.Subject }
+          Copy-Item build/signed-programs/*.exe build/dist/Flintbox/ -Force
+          Get-ChildItem build/dist/Flintbox/*.exe | ForEach-Object { $s = Get-AuthenticodeSignature $_; "{0}: {1} ({2})" -f $_.Name, $s.Status, $s.SignerCertificate.Subject }
 
       # ---------------------------------------------------------------- installer + VS Code extension
       - name: Build the installer and the VS Code extension
@@ -100,7 +100,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: installer-unsigned
-          path: build/installer/Kova-Setup-${{ steps.v.outputs.version }}.exe
+          path: build/installer/Flintbox-Setup-${{ steps.v.outputs.version }}.exe
           if-no-files-found: error
 
       - name: Sign the installer (waits for approval in SignPath)
@@ -109,7 +109,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'kova' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'flintbox' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           artifact-configuration-slug: installer
           github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
@@ -123,7 +123,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item build/signed-installer/*.exe build/installer/ -Force
-          $s = Get-AuthenticodeSignature "build/installer/Kova-Setup-${{ steps.v.outputs.version }}.exe"
+          $s = Get-AuthenticodeSignature "build/installer/Flintbox-Setup-${{ steps.v.outputs.version }}.exe"
           "installer: $($s.Status) ($($s.SignerCertificate.Subject))"
           if ($s.Status -ne "Valid") { throw "The installer is not validly signed" }
 
@@ -132,17 +132,17 @@ jobs:
         shell: pwsh
         run: |
           # LF line endings, so `sha256sum -c SHA256SUMS.txt` works on Linux and in Git Bash too
-          $lines = Get-ChildItem build/installer/Kova-Setup-*.exe, build/installer/kova-*.vsix |
+          $lines = Get-ChildItem build/installer/Flintbox-Setup-*.exe, build/installer/flintbox-*.vsix |
             ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), $_.Name }
           [IO.File]::WriteAllText("$PWD/build/installer/SHA256SUMS.txt", (($lines -join "`n") + "`n"))
           Get-Content build/installer/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v7
         with:
-          name: kova-release
+          name: flintbox-release
           path: |
-            build/installer/Kova-Setup-${{ steps.v.outputs.version }}.exe
-            build/installer/kova-${{ steps.v.outputs.version }}.vsix
+            build/installer/Flintbox-Setup-${{ steps.v.outputs.version }}.exe
+            build/installer/flintbox-${{ steps.v.outputs.version }}.vsix
             build/installer/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -151,7 +151,7 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ steps.v.outputs.version }}"
-          $files = "build/installer/Kova-Setup-$v.exe", "build/installer/kova-$v.vsix", "build/installer/SHA256SUMS.txt"
+          $files = "build/installer/Flintbox-Setup-$v.exe", "build/installer/flintbox-$v.vsix", "build/installer/SHA256SUMS.txt"
           gh release view $env:GITHUB_REF_NAME 2>$null
           if ($LASTEXITCODE -eq 0) { gh release upload $env:GITHUB_REF_NAME @files --clobber }
-          else { gh release create $env:GITHUB_REF_NAME @files --draft --title "Kova $v" --notes "See CHANGELOG.md." }
+          else { gh release create $env:GITHUB_REF_NAME @files --draft --title "Flintbox $v" --notes "See CHANGELOG.md." }

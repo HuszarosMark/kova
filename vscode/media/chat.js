@@ -1,4 +1,4 @@
-// Kova chat webview: talks to the Kova server (REST + WebSocket) and asks the extension for VS Code things.
+// Flintbox chat webview: talks to the Flintbox server (REST + WebSocket) and asks the extension for VS Code things.
 (function () {
   const vs = acquireVsCodeApi();
   const st = vs.getState() || {};
@@ -31,14 +31,14 @@
       <select id="mode" title="Permission mode">
         <option value="plan">Plan (read only)</option><option value="ask">Ask before changes</option>
         <option value="auto_edit">Auto-edit in folder</option><option value="yolo">YOLO</option></select>
-      <select id="scope" title="Where Kova may create and change files">
+      <select id="scope" title="Where Flintbox may create and change files">
         <option value="workspace">Files: this folder only</option><option value="machine">Files: whole computer</option></select>
       <label class="toggle" title="Web search and reading web pages"><input type="checkbox" id="web"> Web</label>
     </div>
-    <div id="log" class="log"><div class="hint" id="hint">Starting Kova…</div></div>
+    <div id="log" class="log"><div class="hint" id="hint">Starting Flintbox…</div></div>
     <div class="composer"><div class="box">
       <div id="chips" class="chips"></div>
-      <textarea id="in" rows="1" placeholder="Ask Kova…  (Shift+Enter: new line, Ctrl+V: paste an image)"></textarea>
+      <textarea id="in" rows="1" placeholder="Ask Flintbox…  (Shift+Enter: new line, Ctrl+V: paste an image)"></textarea>
       <div class="row">
         <div class="tools">
           <button class="quiet" id="attach" title="Attach an image">＋ Image</button>
@@ -71,14 +71,14 @@
       if (/embed|bge-|minilm|nomic|mxbai/i.test(m)) continue;
       opts.push([`${p.id}::${m}`, `${m} · ${p.name || p.id}`]);
     }
-    // "" = follow the model chosen in the Kova app; the server reads it on every turn.
-    opts.unshift(["", c.active.model ? `Same as Kova app · ${c.active.model}` : "no model – connect one in Kova › Settings"]);
+    // "" = follow the model chosen in the Flintbox app; the server reads it on every turn.
+    opts.unshift(["", c.active.model ? `Same as Flintbox app · ${c.active.model}` : "no model – connect one in Flintbox › Settings"]);
     if (S.modelSel && !opts.some(o => o[0] === S.modelSel)) opts.push([S.modelSel, S.modelSel.split("::")[1] || S.modelSel]);
     sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
     sel.value = S.modelSel || "";
-    sel.title = S.modelSel ? "Model of this chat" : "Uses the model chosen in the Kova app – it follows when you change it there";
+    sel.title = S.modelSel ? "Model of this chat" : "Uses the model chosen in the Flintbox app – it follows when you change it there";
   }
-  // The Kova app may switch its model at any time: refresh the list when the panel comes back into view.
+  // The Flintbox app may switch its model at any time: refresh the list when the panel comes back into view.
   async function refreshCfg() {
     if (!S.url) return;
     try { S.cfg = await api("/api/config"); fillModels(); } catch (_) { /* server restarting */ }
@@ -105,9 +105,9 @@
   // ------------------------------------------------ sessions
   function welcome() {
     const inFolder = $("#scope").value === "workspace";
-    log.innerHTML = `<div class="welcome"><div class="logo">K</div><h2>What are we working on?</h2>
+    log.innerHTML = `<div class="welcome"><div class="logo">F</div><h2>What are we working on?</h2>
       <div class="where">${esc(S.workspace)}</div>
-      <div class="can">Kova can read this folder, ${inFolder ? "create and change files only inside it" : "create and change files anywhere on this computer"},
+      <div class="can">Flintbox can read this folder, ${inFolder ? "create and change files only inside it" : "create and change files anywhere on this computer"},
         run PowerShell${$("#web").checked ? " and search the web" : ""} – as far as the permission mode allows.</div>
       <div class="tags"><span class="tag" style="--c:var(--k-blue)">${esc($("#mode").selectedOptions[0]?.text || "")}</span>
         <span class="tag" style="--c:var(--k-green)">${inFolder ? "This folder only" : "Whole computer"}</span>
@@ -129,12 +129,12 @@
     S.sid = sid; save();
     log.innerHTML = "";
     const m = s.meta || {};
-    // Show what the server applies; chats started in the Kova app may lack these keys and use its defaults.
+    // Show what the server applies; chats started in the Flintbox app may lack these keys and use its defaults.
     $("#mode").value = m.permission_mode || (S.cfg && S.cfg.permission_mode) || "ask";
     $("#scope").value = m.file_scope === "workspace" ? "workspace" : "machine";
     $("#web").checked = m.web !== false;
-    // A model chosen in the panel stays with the chat. Chats of Kova 0.13.0-0.13.4 recorded the default model
-    // without being asked to: they now follow the Kova app instead.
+    // A model chosen in the panel stays with the chat. Chats of Flintbox 0.13.0-0.13.4 recorded the default model
+    // without being asked to: they now follow the Flintbox app instead.
     if (m.model && m.model.provider && m.model_pinned) S.modelSel = `${m.model.provider}::${m.model.model}`;
     else { S.modelSel = ""; if (m.model) patchMeta({ model: null }); }
     if (S.cfg) fillModels();
@@ -187,7 +187,7 @@
       setTimeout(() => { if (S.ws === ws) connect(); }, 1500);
     };
   }
-  const send = obj => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(obj)); else toast("Not connected to Kova yet"); };
+  const send = obj => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(obj)); else toast("Not connected to Flintbox yet"); };
 
   function setRunning(on) { S.running = on; $("#send").hidden = on; $("#stop").hidden = !on; }
 
@@ -200,7 +200,7 @@
   }
   function assistantBlock() {
     const d = el("div", "msg asst");
-    if (S.newTurn) { d.append(el("div", "who", '<span class="av">K</span>Kova')); S.newTurn = false; }
+    if (S.newTurn) { d.append(el("div", "who", '<span class="av">F</span>Flintbox')); S.newTurn = false; }
     const think = el("details", "think"); think.hidden = true; think.innerHTML = "<summary>Reasoning</summary><div class='tbody'></div>";
     const text = el("div", "atext");
     d.append(think, text);
@@ -255,9 +255,9 @@
         (why ? `<div class="faint">${why} <i>Always in this chat</i> stops asking for commands in this chat.</div>` : "");
     }
     else body = `<pre>${esc(JSON.stringify(a, null, 1).slice(0, 1500))}</pre>`;
-    c.innerHTML = `<div class="head">${esc(ev.agent || "Kova")} wants to ${verb}</div>${body}
+    c.innerHTML = `<div class="head">${esc(ev.agent || "Flintbox")} wants to ${verb}</div>${body}
       <div class="row wrap"><button data-d="allow">Allow</button><button class="ghost" data-d="always">Always in this chat</button><button class="ghost" data-d="deny">Deny</button></div>
-      <input class="note" placeholder="Note to Kova (optional, e.g. why you deny)">`;
+      <input class="note" placeholder="Note to Flintbox (optional, e.g. why you deny)">`;
     c.querySelectorAll("[data-d]").forEach(btn => btn.onclick = () => {
       send({ type: "approval", id: ev.id, decision: btn.dataset.d, text: c.querySelector(".note").value });
       c.className = "bubble done " + (btn.dataset.d === "deny" ? "errbox" : "files");
@@ -360,7 +360,7 @@
     if (!S.sid) await newSession();
     await S.saving;
     let content = text;
-    const r = await ask("context"); // also saves the folder's unsaved files (kova.saveBeforeSend)
+    const r = await ask("context"); // also saves the folder's unsaved files (flintbox.saveBeforeSend)
     if (r.saved && r.saved.length) log.append(el("div", "status", `Saved before sending: ${esc(r.saved.join(", "))}`));
     if ($("#ctx").checked) {
       const c = r.context;
@@ -386,27 +386,27 @@
     if (m.type === "reply") { const f = S.pending.get(m.id); if (f) { S.pending.delete(m.id); f(m); } return; }
     if (m.type === "status") { $("#hint") && ($("#hint").textContent = m.text); return; }
     if (m.type === "fatal" && m.notInstalled) {
-      log.innerHTML = `<div class="bubble setup"><div class="head">Kova needs the Kova app</div>
-        <div class="what">This extension is the VS Code side of <b>Kova</b>, a free, open-source agent for local and open-weight models.
-        The agent itself runs in the Kova app, on your computer: models, tools, memory and knowledge bases are set up there.</div>
-        ${m.windows ? `<ol><li>Download <b>Kova-Setup-&lt;version&gt;.exe</b> from the latest release and run it (no administrator rights needed).</li>
-        <li>Set up a model in Kova (<i>Settings › Providers</i>, or the built-in engine).</li>
+      log.innerHTML = `<div class="bubble setup"><div class="head">Flintbox needs the Flintbox app</div>
+        <div class="what">This extension is the VS Code side of <b>Flintbox</b>, a free, open-source agent for local and open-weight models.
+        The agent itself runs in the Flintbox app, on your computer: models, tools, memory and knowledge bases are set up there.</div>
+        ${m.windows ? `<ol><li>Download <b>Flintbox-Setup-&lt;version&gt;.exe</b> from the latest release and run it (no administrator rights needed).</li>
+        <li>Set up a model in Flintbox (<i>Settings › Providers</i>, or the built-in engine).</li>
         <li>Come back here and press <b>Try again</b>.</li></ol>
-        <div class="row"><button id="dl">Download Kova</button><button id="retry" class="ghost">Try again</button><button id="pick" class="ghost">Kova is installed elsewhere…</button></div>`
-        : `<div class="what">${esc(m.text)}</div><div class="row"><button id="dl">About Kova</button><button id="retry" class="ghost">Try again</button></div>`}</div>`;
+        <div class="row"><button id="dl">Download Flintbox</button><button id="retry" class="ghost">Try again</button><button id="pick" class="ghost">Flintbox is installed elsewhere…</button></div>`
+        : `<div class="what">${esc(m.text)}</div><div class="row"><button id="dl">About Flintbox</button><button id="retry" class="ghost">Try again</button></div>`}</div>`;
       $("#dl").onclick = () => tell("download");
       $("#retry").onclick = () => tell("restart");
       $("#pick")?.addEventListener("click", () => tell("pickInstall"));
       return;
     }
-    if (m.type === "fatal") { log.innerHTML = `<div class="bubble errbox"><div class="head">Kova could not start</div><div class="what">${esc(m.text)}</div><div class="row"><button id="retry">Try again</button></div></div>`; $("#retry").onclick = () => tell("restart"); return; }
+    if (m.type === "fatal") { log.innerHTML = `<div class="bubble errbox"><div class="head">Flintbox could not start</div><div class="what">${esc(m.text)}</div><div class="row"><button id="retry">Try again</button></div></div>`; $("#retry").onclick = () => tell("restart"); return; }
     if (m.type === "reload") { location.reload(); return; }
     if (m.type === "init") {
       S.url = m.url; S.workspace = m.workspace; S.settings = m.settings;
       $("#mode").value = m.settings.permissionMode; $("#scope").value = m.settings.fileAccess;
       $("#web").checked = !!m.settings.webAccess; $("#ctx").checked = !!m.settings.includeEditorContext;
       try { S.cfg = await api("/api/config"); fillModels(); } catch (err) { toast(err.message); }
-      if (!m.hasFolder) log.innerHTML = '<div class="hint warn">No folder is open: Kova works in your home folder. Open a folder (File › Open Folder) to give it a project.</div>';
+      if (!m.hasFolder) log.innerHTML = '<div class="hint warn">No folder is open: Flintbox works in your home folder. Open a folder (File › Open Folder) to give it a project.</div>';
       if (S.sid) openSession(S.sid).catch(() => newSession()); else newSession();
       return;
     }

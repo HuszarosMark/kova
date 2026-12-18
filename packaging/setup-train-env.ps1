@@ -1,22 +1,22 @@
-# Installs Kova's training environment (~/.kova/train-env) during setup, with the uv that ships in tools\uv.
+# Installs Flintbox's training environment (~/.flintbox/train-env) during setup, with the uv that ships in tools\uv.
 # Run by the installer when the "Training environment" component is selected. The package list comes from
-# train-env.json, which packaging\build.ps1 writes from kova/train.py (install_spec), so setup and the in-app
+# train-env.json, which packaging\build.ps1 writes from flintbox/train.py (install_spec), so setup and the in-app
 # "Install" button install exactly the same thing.
-#   -Builder   also install the Qwen 3.5 kernels (flash-linear-attention, triton-windows) for Kova LLM Builder
+#   -Builder   also install the Qwen 3.5 kernels (flash-linear-attention, triton-windows) for Flintbox LLM Builder
 # Exit code 0 = ready, 1 = failed (the programs can retry with their Install button).
 param([switch]$Builder)
 $ErrorActionPreference = "Stop"
 $tools = $PSScriptRoot
 $uv = Join-Path $tools "uv\uv.exe"
 $spec = Get-Content (Join-Path $tools "train-env.json") -Raw | ConvertFrom-Json
-$kovaHome = if ($env:KOVA_HOME) { $env:KOVA_HOME } else { Join-Path $env:USERPROFILE ".kova" }
-$envDir = Join-Path $kovaHome "train-env"
+$flintboxHome = if ($env:FLINTBOX_HOME) { $env:FLINTBOX_HOME } elseif ($env:KOVA_HOME) { $env:KOVA_HOME } else { Join-Path $env:USERPROFILE ".flintbox" }
+$envDir = Join-Path $flintboxHome "train-env"
 $py = Join-Path $envDir "Scripts\python.exe"
-$logDir = Join-Path $kovaHome "logs"
+$logDir = Join-Path $flintboxHome "logs"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $log = Join-Path $logDir "setup-train-env.log"
 Start-Transcript -Path $log -Append | Out-Null
-$Host.UI.RawUI.WindowTitle = "Kova setup - training environment (~6 GB download)"
+$Host.UI.RawUI.WindowTitle = "Flintbox setup - training environment (~6 GB download)"
 
 function Step($text) { Write-Host ""; Write-Host "== $text" -ForegroundColor Cyan }
 function PyOk($code) {  # True when the environment's Python runs $code without error
@@ -32,7 +32,7 @@ function Run($exe, [string[]]$argv) {
 try {
     $nvidia = (Get-Command nvidia-smi -ErrorAction SilentlyContinue) -or (Test-Path "$env:windir\System32\nvidia-smi.exe")
     $variant = if ($nvidia) { "cuda" } else { "cpu" }
-    Write-Host "Kova training environment -> $envDir"
+    Write-Host "Flintbox training environment -> $envDir"
     Write-Host "Variant: $variant $(if ($nvidia) { '(NVIDIA GPU found)' } else { '(no NVIDIA GPU found: CPU build)' })"
 
     $check = "import torch, transformers, peft, datasets" + $(if ($variant -eq "cuda") { ", bitsandbytes" } else { "" })
@@ -56,7 +56,7 @@ try {
     }
     if ($Builder) {
         if (-not (PyOk "import fla")) {
-            Step "Installing the Qwen 3.5 kernels for Kova LLM Builder"
+            Step "Installing the Qwen 3.5 kernels for Flintbox LLM Builder"
             Run $uv (@("pip", "install", "--python", $py) + @($spec.builder_extra))
         }
     }

@@ -1,18 +1,18 @@
-# Kova engine
+# Flintbox engine
 
-The Kova engine runs GGUF models with llama.cpp's `llama-server`, and registers each one as an OpenAI-compatible
-model in Kova. It is the default runtime for models trained in Kova LoRA and built in the LLM Builder, and it can
+The Flintbox engine runs GGUF models with llama.cpp's `llama-server`, and registers each one as an OpenAI-compatible
+model in Flintbox. It is the default runtime for models trained in Flintbox LoRA and built in the LLM Builder, and it can
 run any downloaded GGUF.
 
 ## Finding llama-server
 
-Kova looks for `llama-server` in this order, and uses the first one that can see a GPU:
+Flintbox looks for `llama-server` in this order, and uses the first one that can see a GPU:
 
 1. the llama.cpp folder set under Settings › Engine;
 2. `PATH`;
-3. `~/.kova/tools/llama.cpp-bin`;
+3. `~/.flintbox/tools/llama.cpp-bin`;
 4. the copy bundled with **Ollama** (`%LOCALAPPDATA%\Programs\Ollama\lib\ollama`), which is a CUDA build;
-5. the copy **shipped with Kova** (`<install folder>\tools\llama.cpp`), a Vulkan + CPU build.
+5. the copy **shipped with Flintbox** (`<install folder>\tools\llama.cpp`), a Vulkan + CPU build.
 
 Nothing has to be installed: the shipped Vulkan build runs on NVIDIA, AMD and Intel GPUs. If Ollama is installed, its
 CUDA build is preferred, because on NVIDIA GPUs it is usually faster.
@@ -23,7 +23,7 @@ Within a folder, the GPU backend subfolders are tried in this order:
 3. Vulkan;
 4. CPU.
 
-For each candidate, Kova runs `llama-server --list-devices` with that backend on `PATH` and `GGML_BACKEND_PATH`.
+For each candidate, Flintbox runs `llama-server --list-devices` with that backend on `PATH` and `GGML_BACKEND_PATH`.
 The first backend that reports a device wins. The result, with the llama.cpp version, is shown under Settings › Engine.
 
 ## Deployment modes
@@ -35,12 +35,12 @@ The first backend that reports a device wins. The result, with the llama.cpp ver
 
 Base-model GGUFs are made once per base model and quantization (Q4_K_M, Q5_K_M, Q6_K, Q8_0, F16) and reused by every
 run. They are stored in `<training folder>/base-models` when a training folder is set (they are large), otherwise in
-`~/.kova/models/gguf`.
+`~/.flintbox/models/gguf`.
 
 ## Launch
 
 A model starts on its first request and stops when the program exits. Each model gets its own port, starting at
-**8190**. The command line is written at the top of `~/.kova/logs/engine-<id>.log`:
+**8190**. The command line is written at the top of `~/.flintbox/logs/engine-<id>.log`:
 
 ```
 llama-server -m <model.gguf> --host 127.0.0.1 --port <port> -c <context> -np 1 --jinja -fa auto
@@ -65,15 +65,15 @@ llama-server -m <model.gguf> --host 127.0.0.1 --port <port> -c <context> -np 1 -
 | Flash attention | `-fa auto` | always | |
 | Parallel slots | `-np 1` | always | One request at a time per model |
 
-Kova waits up to 240 seconds for the server to report healthy. If it fails to start, the tail of its log is shown in
+Flintbox waits up to 240 seconds for the server to report healthy. If it fails to start, the tail of its log is shown in
 the error.
 
 ## GGUF export
 
 Training and build results are converted with llama.cpp's Python converters, which run in the training environment.
-Kova ships them in `<install folder>\tools\llama.cpp-convert`, from the same llama.cpp build as the bundled
-`llama-server`. A checkout of your own in `~/.kova/tools/llama.cpp` takes precedence, so a newer converter can be
-used for a brand-new architecture without waiting for a Kova release.
+Flintbox ships them in `<install folder>\tools\llama.cpp-convert`, from the same llama.cpp build as the bundled
+`llama-server`. A checkout of your own in `~/.flintbox/tools/llama.cpp` takes precedence, so a newer converter can be
+used for a brand-new architecture without waiting for a Flintbox release.
 
 | Step | Tool |
 |---|---|
@@ -86,5 +86,5 @@ multi-token-prediction head is not used by llama.cpp inference.
 
 ## Ollama
 
-Any GGUF produced by Kova can also be imported into Ollama (*My models* › engine *Ollama*). Kova writes a Modelfile
-with the model's chat template and runs `ollama create`. Ollama and the Kova engine can both serve the same file.
+Any GGUF produced by Flintbox can also be imported into Ollama (*My models* › engine *Ollama*). Flintbox writes a Modelfile
+with the model's chat template and runs `ollama create`. Ollama and the Flintbox engine can both serve the same file.

@@ -3,6 +3,34 @@
 Versions follow `MAJOR.MINOR.PATCH`. Patch builds are not published as separate releases. Their changes are listed
 under the minor version they belong to, and they are included in the next published release.
 
+## 0.14.0 — 2026-12-18
+
+### Kova is now Flintbox
+- **New name.** The project, the four programs (*Flintbox*, *Flintbox RAG*, *Flintbox LoRA*, *Flintbox LLM
+  Builder*), the installer (`Flintbox-Setup-<version>.exe`), the VS Code extension and the repository
+  (`HuszarosMark/flintbox`; the old address redirects) are renamed. *Kova* was already the name of other AI tools,
+  among them a local-first coding workspace on the VS Code Marketplace.
+- **Upgrading from Kova keeps everything.** The installer removes the old Kova programs (`%LOCALAPPDATA%\Programs\Kova`)
+  and moves the data folder from `~/.kova` to `~/.flintbox`: chats, settings, memory, skills, knowledge bases,
+  trained models and the training environment. A junction is left at `~/.kova`, so paths that point into it still
+  work. On its first start Flintbox renames `kova.db` to `flintbox.db` and updates the stored paths and engine
+  provider ids (`migrated-from-kova.json` records what it did). `FLINTBOX_HOME` replaces `KOVA_HOME`; the old variable
+  still works.
+- Project instruction files: `FLINTBOX.md` / `.flintbox.md`; `KOVA.md` / `.kova.md` are still read.
+- New icons (an *F*).
+- **VS Code:** the extension is `flintbox.flintbox` with `flintbox.*` settings. It takes over the user settings of
+  the old `kova.kova` extension once and offers to remove it.
+
+### VS Code extension on the marketplaces
+- **Flintbox in the Extensions view.** The VS Code extension is published as *Flintbox* (`flintbox.flintbox`) to the
+  Visual Studio Marketplace and Open VSX, so it can be found and installed (and updated) from VS Code, VSCodium or
+  Cursor. A release publishes it automatically (`.github/workflows/marketplace.yml`, Trusted Publishing – no stored
+  token). See [docs/vscode.md](docs/vscode.md#publishing).
+- **Without the Flintbox app,** the panel now explains what is missing, with *Download Flintbox*, *Try again* and *Flintbox is
+  installed elsewhere…* (picks the folder and saves `flintbox.installPath`). New command *Flintbox: Download the Flintbox app*.
+- Marketplace listing: description, links, gallery banner; the extension's README starts with the requirements.
+- `SHA256SUMS.txt` in releases has LF line endings, so `sha256sum -c` works on Linux and in Git Bash.
+
 ## 0.13.0 — 2026-12-18
 
 ### Kova for VS Code
@@ -32,16 +60,6 @@ under the minor version they belong to, and they are included in the next publis
 
 ### Build
 - `packaging/vsix.py` packs the extension without Node.js. `build.ps1` runs it after the installer.
-
-### 0.13.8 (patch) – the extension on the VS Code Marketplace
-- **Kova Agent in the Extensions view.** The VS Code extension is published as *Kova Agent* (`kova.kova`) to the
-  Visual Studio Marketplace and Open VSX, so it can be found and installed (and updated) from VS Code, VSCodium or
-  Cursor. A release publishes it automatically (`.github/workflows/marketplace.yml`, Trusted Publishing – no stored
-  token). See [docs/vscode.md](docs/vscode.md#publishing).
-- **Without the Kova app,** the panel now explains what is missing, with *Download Kova*, *Try again* and *Kova is
-  installed elsewhere…* (picks the folder and saves `kova.installPath`). New command *Kova: Download the Kova app*.
-- Marketplace listing: description, links, gallery banner; the extension's README starts with the requirements.
-- `SHA256SUMS.txt` in releases has LF line endings, so `sha256sum -c` works on Linux and in Git Bash.
 
 ### 0.13.7 (patch) – watched knowledge bases, release workflow
 - **Knowledge bases can watch their folders.** *Watch for changes and update automatically* re-indexes only the
@@ -187,7 +205,7 @@ under the minor version they belong to, and they are included in the next publis
 ### Documentation
 - New documentation set:
   - [architecture](docs/architecture.md)
-  - [Kova](docs/kova.md)
+  - [Kova](docs/flintbox.md)
   - [Kova RAG](docs/rag.md)
   - [Kova LoRA](docs/lora.md)
   - [Kova engine](docs/engine.md)

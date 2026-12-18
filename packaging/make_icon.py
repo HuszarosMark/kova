@@ -1,10 +1,10 @@
-"""Generate the program icons: kova.ico, kova-rag.ico, kova-lora.ico, kova-builder.ico (neutral rounded square with a K;
+"""Generate the program icons: flintbox.ico, flintbox-rag.ico, flintbox-lora.ico, flintbox-builder.ico (neutral rounded square with an F;
 the small corner mark tells the four programs apart)."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
-MARKS = {"kova.ico": (122, 162, 214), "kova-rag.ico": (109, 187, 138), "kova-lora.ico": (209, 166, 74), "kova-builder.ico": (178, 128, 214)}
+MARKS = {"flintbox.ico": (122, 162, 214), "flintbox-rag.ico": (109, 187, 138), "flintbox-lora.ico": (209, 166, 74), "flintbox-builder.ico": (178, 128, 214)}
 S = 256
 font = None
 for f in ("segoeuisb.ttf", "seguisb.ttf", "arialbd.ttf"):
@@ -17,9 +17,9 @@ for name, rgb in MARKS.items():
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((8, 8, S - 8, S - 8), radius=56, fill=(38, 38, 42, 255), outline=(78, 78, 84, 255), width=4)
-    bb = d.textbbox((0, 0), "K", font=font)
-    d.text(((S - bb[2] - bb[0]) / 2, (S - bb[3] - bb[1]) / 2 - 4), "K", font=font, fill=(232, 232, 234, 255))
-    big = name != "kova.ico"
+    bb = d.textbbox((0, 0), "F", font=font)
+    d.text(((S - bb[2] - bb[0]) / 2, (S - bb[3] - bb[1]) / 2 - 4), "F", font=font, fill=(232, 232, 234, 255))
+    big = name != "flintbox.ico"
     r = (S - 90, S - 90, S - 50, S - 50) if big else (S - 74, S - 74, S - 54, S - 54)
     d.rectangle(r, fill=(*rgb, 255))
     img.save(HERE / name, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])

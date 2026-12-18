@@ -1,4 +1,4 @@
-"""Packs the VS Code extension (vscode/) into build/installer/kova-<version>.vsix.
+"""Packs the VS Code extension (vscode/) into build/installer/flintbox-<version>.vsix.
 
 A .vsix is a zip in the Open Packaging format: [Content_Types].xml, extension.vsixmanifest and the
 extension under extension/. Writing it here keeps the build offline (no npm, no vsce).
@@ -17,16 +17,16 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "vscode"
 FILES = ["package.json", "extension.js", "README.md", "LICENSE.txt", "media/chat.js", "media/chat.css",
-         "media/md.js", "media/kova.svg", "media/kova.png"]
+         "media/md.js", "media/flintbox.svg", "media/flintbox.png"]
 
 
 def main() -> Path:
     version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)[1]
     pkg = json.loads((EXT / "package.json").read_text(encoding="utf-8"))
     if pkg["version"] != version:
-        sys.exit(f"vscode/package.json is {pkg['version']} but Kova is {version}: keep them the same")
-    # The chat panel renders Markdown with the same code as the Kova app.
-    shutil.copyfile(ROOT / "kova" / "static" / "md.js", EXT / "media" / "md.js")
+        sys.exit(f"vscode/package.json is {pkg['version']} but Flintbox is {version}: keep them the same")
+    # The chat panel renders Markdown with the same code as the Flintbox app.
+    shutil.copyfile(ROOT / "flintbox" / "static" / "md.js", EXT / "media" / "md.js")
 
     repo = pkg["repository"]["url"]
     manifest = f"""<?xml version="1.0" encoding="utf-8"?>
@@ -57,7 +57,7 @@ def main() -> Path:
       <Property Id="Microsoft.VisualStudio.Services.Content.Pricing" Value="{escape(pkg.get('pricing', 'Free'))}" />
     </Properties>
     <License>extension/LICENSE.txt</License>
-    <Icon>extension/media/kova.png</Icon>
+    <Icon>extension/media/flintbox.png</Icon>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Code" />
@@ -67,7 +67,7 @@ def main() -> Path:
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
-    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/media/kova.png" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/media/flintbox.png" Addressable="true" />
   </Assets>
 </PackageManifest>
 """
@@ -77,7 +77,7 @@ def main() -> Path:
                      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                      + "".join(f'<Default Extension="{e}" ContentType="{t}"/>' for e, t in types.items()) + "</Types>")
 
-    out = ROOT / "build" / "installer" / f"kova-{version}.vsix"
+    out = ROOT / "build" / "installer" / f"flintbox-{version}.vsix"
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", content_types)

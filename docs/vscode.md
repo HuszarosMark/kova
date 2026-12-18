@@ -1,6 +1,6 @@
-# Kova for VS Code
+# Flintbox for VS Code
 
-The VS Code extension puts Kova's agent in a VS Code side panel. This document covers how it works and how to build
+The VS Code extension puts Flintbox's agent in a VS Code side panel. This document covers how it works and how to build
 and develop it. Installing and using it is covered in the extension's own guide, [vscode/README.md](../vscode/README.md),
 which VS Code also shows on the extension's page.
 
@@ -25,38 +25,38 @@ VS Code ────────────────────────
 │ webview: media/chat.js  ── HTTP + WebSocket ──┐     │
 └───────────────────────────────────────────────│─────┘
                                                 ▼
-              Kova.exe --headless --port P --parent-pid <extension host>
-              (the Kova server: agent, tools, models, ~/.kova)
+              Flintbox.exe --headless --port P --parent-pid <extension host>
+              (the Flintbox server: agent, tools, models, ~/.flintbox)
 ```
 
-- The extension does not contain an agent. It is a client of the same server the Kova app uses, so tools, providers,
-  the Kova engine, MCP servers, skills, memory and knowledge bases behave as they do in the app.
-- The chat panel talks to the server directly, over the same REST and WebSocket API as the Kova app's chat.
+- The extension does not contain an agent. It is a client of the same server the Flintbox app uses, so tools, providers,
+  the Flintbox engine, MCP servers, skills, memory and knowledge bases behave as they do in the app.
+- The chat panel talks to the server directly, over the same REST and WebSocket API as the Flintbox app's chat.
 - The extension host handles the parts that need VS Code: starting the server, reading the editor and the Problems
   list, showing diffs, and opening files.
 
 ## Headless server
 
 ```
-Kova.exe --headless [--port N] [--parent-pid PID]
+Flintbox.exe --headless [--port N] [--parent-pid PID]
 ```
 
 Any of the four program executables accepts `--headless`. In this mode:
 
-- No window opens, and the single-instance check is skipped, so it runs alongside an open Kova app.
-- It serves the Kova (core) server on `127.0.0.1:N`. Without `--port` it takes the first free port from 7895 upwards.
-- Once the server answers, it prints `KOVA_SERVER_READY http://127.0.0.1:N`. The installed executables have no
-  console, so their output goes to `~/.kova/logs/kova-headless.log` instead. Run from source, it goes to the console
-  (and to the extension's *Kova* output channel).
+- No window opens, and the single-instance check is skipped, so it runs alongside an open Flintbox app.
+- It serves the Flintbox (core) server on `127.0.0.1:N`. Without `--port` it takes the first free port from 7895 upwards.
+- Once the server answers, it prints `FLINTBOX_SERVER_READY http://127.0.0.1:N`. The installed executables have no
+  console, so their output goes to `~/.flintbox/logs/flintbox-headless.log` instead. Run from source, it goes to the console
+  (and to the extension's *Flintbox* output channel).
 - With `--parent-pid`, it checks the parent process every two seconds and exits within about two seconds after the
   parent ends. Without it, the server runs until it is stopped.
 - The bundled tools are put on `PATH` and child processes join a job object, as in the app, so commands and engine
   models stop with the server.
 
 The extension passes a free port and the extension host's process ID. It waits for `GET /api/config` to answer
-(up to 60 seconds), and stops the process with *Kova: Restart the Kova server* or when VS Code closes.
+(up to 60 seconds), and stops the process with *Flintbox: Restart the Flintbox server* or when VS Code closes.
 
-Both the app and a headless server use the same data folder (`~/.kova`). Chats, settings and models are shared.
+Both the app and a headless server use the same data folder (`~/.flintbox`). Chats, settings and models are shared.
 SQLite serialises the writes. Do not continue the same chat in the app and in VS Code at the same time: each server
 would run its own turn on it.
 
@@ -75,11 +75,11 @@ saves before it sends the next message, so a message always runs under the setti
 
 | Meta key | Values | Effect |
 |---|---|---|
-| `permission_mode` | `plan`, `ask`, `auto_edit`, `yolo` | As in the app. See [Kova › Permission modes](kova.md). |
+| `permission_mode` | `plan`, `ask`, `auto_edit`, `yolo` | As in the app. See [Flintbox › Permission modes](flintbox.md). |
 | `file_scope` | `workspace`, `machine` (default when absent) | `workspace`: write tools are refused outside the working folder, and `exec`/`mcp` tools ask even in YOLO. |
 | `web` | `true` (default when absent), `false` | `false`: the web tools are removed from the model's tool list, in the main agent and in research subagents. |
-| `model` | `{provider, model}` or absent | The chat's model. Absent (or `null`): the model active in the Kova app, read on every turn. |
-| `model_pinned` | `true` / absent | Set by the panel when the user chose the model. A chat without it follows the Kova app; the panel clears a `model` recorded without it (chats of 0.13.0–0.13.4). |
+| `model` | `{provider, model}` or absent | The chat's model. Absent (or `null`): the model active in the Flintbox app, read on every turn. |
+| `model_pinned` | `true` / absent | Set by the panel when the user chose the model. A chat without it follows the Flintbox app; the panel clears a `model` recorded without it (chats of 0.13.0–0.13.4). |
 | `client` | free text | Who created the chat. `vscode` for the extension. Informational only. |
 
 Messages are sent over the WebSocket as `{"type": "send", "content", "display", "images"}`:
@@ -97,12 +97,12 @@ All other events are the same as in the app (`text`, `thinking`, `tool_call`, `t
 - **File scope is enforced by the server**, in the agent's permission check, before approval is asked. A client
   cannot bypass it by answering approvals. The check resolves the target path, so `..` and absolute paths are covered.
 - **Commands are not sandboxed.** In *Auto-edit*, and in YOLO with `workspace` scope, a command runs without asking if it stays in the folder: it names no path outside it (absolute, `..`, `~`, `$env:`/`%VAR%`) and is not risky (recursive delete, package install or removal, download, `git push`/`reset --hard`/`clean`, stopping processes, registry, system or environment settings, administrator rights). Other commands ask, and the card says why.
-  The check (`kova/cmdcheck.py`) reads the command text only: a script the command starts is not inspected. *Ask*
+  The check (`flintbox/cmdcheck.py`) reads the command text only: a script the command starts is not inspected. *Ask*
   mode asks before every command.
 - **Reads are not limited.** Read tools may read any file the user's account can read, in every mode.
 - **Network.** The server listens on `127.0.0.1` only. Browser requests are accepted from:
   - `vscode-webview://` origins (CORS for HTTP; checked on WebSocket upgrade);
-  - local origins (`127.0.0.1`, `localhost`, `::1`), which the Kova apps use;
+  - local origins (`127.0.0.1`, `localhost`, `::1`), which the Flintbox apps use;
   - clients that send no `Origin` header (non-browser clients).
 
   A WebSocket opened by any other web page is refused with HTTP 403. The API takes JSON bodies, which browsers send
@@ -116,11 +116,11 @@ All other events are the same as in the app (`text`, `thinking`, `tool_call`, `t
 |---|---|
 | Editor context | The active editor's full path, language, cursor line, unsaved flag and selection (up to 20 000 characters). Only `file:` documents. |
 | Problems | `vscode.languages.getDiagnostics` for the open file: errors and warnings, up to 200, as `path:line:col severity: message`. |
-| Diff before approval | For `write_file` and `edit_file`, the extension builds the proposed text and opens `vscode.diff` between the file on disk and a read-only `kova-proposed:` document. A new file is diffed against an empty one. |
+| Diff before approval | For `write_file` and `edit_file`, the extension builds the proposed text and opens `vscode.diff` between the file on disk and a read-only `flintbox-proposed:` document. A new file is diffed against an empty one. |
 | Open a changed file | Opens it in a preview editor, at a line when given. |
-| Undo | `POST /api/sessions/{id}/rewind {"turn": N}` restores the files changed in turn N and later from Kova's snapshots. |
+| Undo | `POST /api/sessions/{id}/rewind {"turn": N}` restores the files changed in turn N and later from Flintbox's snapshots. |
 | Show changes | `GET /api/sessions/{id}/before?turn=N&path=P` returns the file as it was before turn N first changed it. The extension diffs it against the file now. |
-| Unsaved files | Before each message, the extension saves the unsaved `file:` documents inside the working folder (`kova.saveBeforeSend`). After a write or edit, if that file's editor has unsaved changes (typed during the turn), it warns and offers *Compare* or *Load Kova's version*. |
+| Unsaved files | Before each message, the extension saves the unsaved `file:` documents inside the working folder (`flintbox.saveBeforeSend`). After a write or edit, if that file's editor has unsaved changes (typed during the turn), it warns and offers *Compare* or *Load Flintbox's version*. |
 
 ## Building the .vsix
 
@@ -128,24 +128,24 @@ All other events are the same as in the app (`text`, `thinking`, `tool_call`, `t
 uv run python packaging/vsix.py
 ```
 
-- Writes `build/installer/kova-<version>.vsix`. `packaging/build.ps1` runs it after the installer.
-- The script copies `kova/static/md.js` into `vscode/media` first, so the panel renders Markdown the same way as the app.
-- It fails if `vscode/package.json` and `pyproject.toml` have different versions. The extension and Kova are
-  released together, and the extension needs a Kova with the same or a later version.
+- Writes `build/installer/flintbox-<version>.vsix`. `packaging/build.ps1` runs it after the installer.
+- The script copies `flintbox/static/md.js` into `vscode/media` first, so the panel renders Markdown the same way as the app.
+- It fails if `vscode/package.json` and `pyproject.toml` have different versions. The extension and Flintbox are
+  released together, and the extension needs a Flintbox with the same or a later version.
 - The package is written directly as a zip in the VSIX format, so no Node.js or `vsce` is needed. It contains
   only the files listed in the script. Its manifest carries the same properties `vsce package` writes (links,
   branding, pricing, extension kind), so the Marketplace takes it as it is.
 
 ## Publishing
 
-The extension is published as **Kova Agent**, ID `kova.kova` (publisher `kova`), to the
+The extension is published as **Flintbox**, ID `flintbox.flintbox` (publisher `flintbox`), to the
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/) and to [Open VSX](https://open-vsx.org/) (VSCodium,
-Cursor and other VS Code–based editors). The display name is *Kova Agent* because the Marketplace requires unique
-display names and *Kova* is taken.
+Cursor and other VS Code–based editors). Until 0.14.0 the project was called Kova; the old extension, `kova.kova`, was
+never published to a marketplace.
 
 `.github/workflows/marketplace.yml` publishes when a GitHub release is published, or by hand for a tag:
 
-1. It downloads `kova-<version>.vsix` from the release and checks it against the release's `SHA256SUMS.txt`, so the
+1. It downloads `flintbox-<version>.vsix` from the release and checks it against the release's `SHA256SUMS.txt`, so the
    registries get exactly the file attached to the release.
 2. `vsce publish --oidc` (Visual Studio Marketplace) and `ovsx publish --trusted-publishing` (Open VSX). No access
    token is stored: both registries trust this workflow through GitHub's OIDC token (*Trusted Publishing*).
@@ -155,44 +155,44 @@ Each registry is switched on by a repository variable once its trusted publisher
 
 | Registry | One-time setup | Variable |
 |---|---|---|
-| Visual Studio Marketplace | Create the publisher `kova` at [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage). On the publisher, under *Trusted Publishing*, add a policy: owner `HuszarosMark`, repository `kova`, workflow `marketplace.yml`, no environment. | `VSCE_PUBLISH=true` |
-| Open VSX | Sign in at [open-vsx.org](https://open-vsx.org/) with GitHub and sign the Eclipse publisher agreement (*Settings › Profile*). Create the namespace `kova` (*Settings › Namespaces*). Under *Settings › Trusted publishers*, add this repository and `marketplace.yml`. | `OVSX_PUBLISH=true` |
+| Visual Studio Marketplace | Create the publisher `flintbox` at [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage). On the publisher, under *Trusted Publishing*, add a policy: owner `HuszarosMark`, repository `flintbox`, workflow `marketplace.yml`, no environment. | `VSCE_PUBLISH=true` |
+| Open VSX | Sign in at [open-vsx.org](https://open-vsx.org/) with GitHub and sign the Eclipse publisher agreement (*Settings › Profile*). Create the namespace `flintbox` (*Settings › Namespaces*). Under *Settings › Trusted publishers*, add this repository and `marketplace.yml`. | `OVSX_PUBLISH=true` |
 
 The Marketplace retires global personal access tokens on 27 January 2027; Trusted Publishing does not depend on them.
 
 ## Developing
 
-Run the extension from source against Kova from source:
+Run the extension from source against Flintbox from source:
 
-1. In VS Code user settings (or a separate profile), set `kova.serverCommand`, for example:
+1. In VS Code user settings (or a separate profile), set `flintbox.serverCommand`, for example:
 
    ```
-   cd /d C:\src\kova && .venv\Scripts\python.exe -m kova.desktop --headless --port {port} --parent-pid {pid}
+   cd /d C:\src\flintbox && .venv\Scripts\python.exe -m flintbox.desktop --headless --port {port} --parent-pid {pid}
    ```
 
-   `{port}` and `{pid}` are replaced. The command runs in `cmd.exe`. Add `set "KOVA_HOME=…" &&` to use a separate
+   `{port}` and `{pid}` are replaced. The command runs in `cmd.exe`. Add `set "FLINTBOX_HOME=…" &&` to use a separate
    data folder.
 
 2. Start VS Code with the extension loaded from the folder:
 
    ```powershell
-   code --extensionDevelopmentPath C:\src\kova\vscode C:\some\project
+   code --extensionDevelopmentPath C:\src\flintbox\vscode C:\some\project
    ```
 
 3. After changing `media/*`, run *Developer: Reload Webviews*. After changing `extension.js`, reload the window.
 
-Alternatively, set `kova.serverUrl` to a server you started yourself, for example with
-`python -m kova.desktop --headless --port 7896`.
+Alternatively, set `flintbox.serverUrl` to a server you started yourself, for example with
+`python -m flintbox.desktop --headless --port 7896`.
 
-The server-side parts are in `kova/desktop.py` (`headless()`), `kova/server.py` (session meta, `display`, CORS
-and the WebSocket origin check) and `kova/agent.py` (`permit()` and `active_tools()`).
+The server-side parts are in `flintbox/desktop.py` (`headless()`), `flintbox/server.py` (session meta, `display`, CORS
+and the WebSocket origin check) and `flintbox/agent.py` (`permit()` and `active_tools()`).
 
 ## Limitations
 
-- **Windows only**, like Kova. The extension looks for the server executable in the Kova install folder.
+- **Windows only**, like Flintbox. The extension looks for the server executable in the Flintbox install folder.
 - **No remote workspaces.** Over Remote-SSH, WSL or Dev Containers, the extension would run on the remote side
-  while Kova is installed locally. This is not supported.
-- **Undo** uses Kova's snapshots, not the editor's undo history.
-- **Terminal and debugger.** Commands run in Kova's own shell, with their output in the chat. They do not run in
+  while Flintbox is installed locally. This is not supported.
+- **Undo** uses Flintbox's snapshots, not the editor's undo history.
+- **Terminal and debugger.** Commands run in Flintbox's own shell, with their output in the chat. They do not run in
   a VS Code terminal, and the Debug API is not used.
 - The history lists the chats of the open folder among the 200 most recent chats.

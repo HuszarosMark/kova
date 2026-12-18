@@ -1,7 +1,7 @@
 [project]
-name = "kova"
-version = "0.13.8"
-description = "Kova – local-first agent harness for local LLMs (OpenAI-compatible), with MCP, memory, skills, subagents and self-verification"
+name = "flintbox"
+version = "0.14.0"
+description = "Flintbox – local-first agent harness for local LLMs (OpenAI-compatible), with MCP, memory, skills, subagents and self-verification"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,11 +18,11 @@ dependencies = [
 ]
 
 [project.scripts]
-kova = "kova.__main__:main"
-kova-desktop = "kova.desktop:main"
-kova-rag = "kova.desktop:main_rag"
-kova-lora = "kova.desktop:main_lora"
-kova-builder = "kova.desktop:main_builder"
+flintbox = "flintbox.__main__:main"
+flintbox-desktop = "flintbox.desktop:main"
+flintbox-rag = "flintbox.desktop:main_rag"
+flintbox-lora = "flintbox.desktop:main_lora"
+flintbox-builder = "flintbox.desktop:main_builder"
 
 [build-system]
 requires = ["hatchling"]

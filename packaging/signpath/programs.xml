@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SignPath artifact configuration "programs": the four Kova programs built by PyInstaller.
-     Paste into SignPath (project kova › Artifact configurations › programs). The release workflow uploads the four
-     .exe files as one artifact (a zip) and passes the parameter "version". Only Kova's own programs are signed;
+<!-- SignPath artifact configuration "programs": the four Flintbox programs built by PyInstaller.
+     Paste into SignPath (project flintbox › Artifact configurations › programs). The release workflow uploads the four
+     .exe files as one artifact (a zip) and passes the parameter "version". Only Flintbox's own programs are signed;
      the bundled third-party tools and libraries keep their vendors' signatures. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <parameters>
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="Kova.exe" product-name="Kova" product-version="${version}">
+    <pe-file path="Flintbox.exe" product-name="Flintbox" product-version="${version}">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="Kova RAG.exe" product-name="Kova" product-version="${version}">
+    <pe-file path="Flintbox RAG.exe" product-name="Flintbox" product-version="${version}">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="Kova LoRA.exe" product-name="Kova" product-version="${version}">
+    <pe-file path="Flintbox LoRA.exe" product-name="Flintbox" product-version="${version}">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="Kova LLM Builder.exe" product-name="Kova" product-version="${version}">
+    <pe-file path="Flintbox LLM Builder.exe" product-name="Flintbox" product-version="${version}">
       <authenticode-sign />
     </pe-file>
   </zip-file>

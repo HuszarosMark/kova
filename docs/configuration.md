@@ -1,7 +1,7 @@
 # Configuration
 
-All four programs share `~/.kova/config.json` (or `$KOVA_HOME/config.json`). Everything in it can be set from the
-Settings views; this page is the reference for editing it directly. Kova re-reads the file when its modification
+All four programs share `~/.flintbox/config.json` (or `$FLINTBOX_HOME/config.json`). Everything in it can be set from the
+Settings views; this page is the reference for editing it directly. Flintbox re-reads the file when its modification
 time changes. Keys you leave out take their default values.
 
 ## Reference
@@ -31,9 +31,9 @@ time changes. Keys you leave out take their default values.
 | `marketplaces[]` | `anthropics/claude-plugins-official`, `anthropics/skills` | Plugin and skill marketplaces (`name`, `repo`) |
 | `plugins{}` | `{}` | Installed plugins and their enabled state |
 | `mcpServers{}` | GitHub (remote, built in) | MCP servers in the Claude Desktop format: `command` / `args` / `env` for stdio, `type` + `url` + `headers` for HTTP/SSE, `enabled` |
-| `engine.llama_dir` | `""` | llama.cpp folder for the Kova engine; empty means automatic discovery |
-| `engines[]` | `[]` | Kova engine models: `id`, `name`, `gguf`, `port`, `ctx`, `kv`, `ncmoe`, `ngl`, `loras[]` (`path`, `scale`), `draft`, `extra`; each also appears as a provider with `engine` set to its id |
-| `train.output_dir` | `""` | Default output folder for trainings and builds; empty means `~/.kova/train/jobs` |
+| `engine.llama_dir` | `""` | llama.cpp folder for the Flintbox engine; empty means automatic discovery |
+| `engines[]` | `[]` | Flintbox engine models: `id`, `name`, `gguf`, `port`, `ctx`, `kv`, `ncmoe`, `ngl`, `loras[]` (`path`, `scale`), `draft`, `extra`; each also appears as a provider with `engine` set to its id |
+| `train.output_dir` | `""` | Default output folder for trainings and builds; empty means `~/.flintbox/train/jobs` |
 | `theme` | `dark` | `dark` or `light` |
 
 ## Example: a llama.cpp server and an MCP server

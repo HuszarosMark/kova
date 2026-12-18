@@ -1,4 +1,4 @@
-# Fetches the tools the installer ships (pinned versions, SHA-256 checked) into build\dist\Kova\tools.
+# Fetches the tools the installer ships (pinned versions, SHA-256 checked) into build\dist\Flintbox\tools.
 # Downloads are cached in build\vendor-cache. Called by build.ps1 after PyInstaller.
 #   uv         astral-sh/uv                  uv.exe, uvx.exe
 #   MinGit     git-for-windows/git           git for plugin installs
@@ -16,7 +16,7 @@ $V = @{
     llama  = "b13435"
 }
 $cache = "build\vendor-cache"
-$tools = "build\dist\Kova\tools"
+$tools = "build\dist\Flintbox\tools"
 New-Item -ItemType Directory -Force -Path $cache | Out-Null
 if (Test-Path $tools) { Remove-Item -Recurse -Force $tools }
 New-Item -ItemType Directory -Force -Path $tools | Out-Null
@@ -96,7 +96,7 @@ Set-Content -Path "$conv\VERSION" -Value $V.llama
 
 # training environment setup (run by the installer)
 Copy-Item "packaging\setup-train-env.ps1" $tools
-uv run python -c "import json; from kova import train; print(json.dumps(train.install_spec(), indent=1))" | Set-Content -Encoding UTF8 "$tools\train-env.json"
+uv run python -c "import json; from flintbox import train; print(json.dumps(train.install_spec(), indent=1))" | Set-Content -Encoding UTF8 "$tools\train-env.json"
 
 $mb = [math]::Round(((Get-ChildItem $tools -Recurse -File | Measure-Object Length -Sum).Sum / 1MB), 0)
 Write-Host "Bundled tools: $mb MB unpacked"

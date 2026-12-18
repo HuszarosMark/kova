@@ -1,7 +1,7 @@
-# Kova LoRA
+# Flintbox LoRA
 
-Kova LoRA adapts existing open-weight models to your data with LoRA / QLoRA. It also measures what the training
-changed, and writes every result as GGUF files that run in llama.cpp, Ollama or the Kova engine.
+Flintbox LoRA adapts existing open-weight models to your data with LoRA / QLoRA. It also measures what the training
+changed, and writes every result as GGUF files that run in llama.cpp, Ollama or the Flintbox engine.
 
 - [Training environment](#training-environment)
 - [Choosing a base model](#choosing-a-base-model)
@@ -17,14 +17,14 @@ changed, and writes every result as GGUF files that run in llama.cpp, Ollama or 
 
 ## Training environment
 
-Training runs in an isolated Python 3.12 virtual environment, `~/.kova/train-env`, created with the
-[uv](https://docs.astral.sh/uv/) that ships with Kova. It is a **one-time download of about 6 GB** (the CUDA variant;
+Training runs in an isolated Python 3.12 virtual environment, `~/.flintbox/train-env`, created with the
+[uv](https://docs.astral.sh/uv/) that ships with Flintbox. It is a **one-time download of about 6 GB** (the CUDA variant;
 the CPU variant is about 1 GB), and it is installed in one of two ways:
 
 - **By the installer:** the *Training environment* component, part of the *Everything* setup type. It downloads
-  after the files are copied and shows its progress in a console window. A setup without Kova LoRA and Kova LLM
+  after the files are copied and shows its progress in a console window. A setup without Flintbox LoRA and Flintbox LLM
   Builder does not need it and does not download it.
-- **From the program:** *Install – NVIDIA GPU (~6 GB download)* in Kova LoRA › Training, or *Install training
+- **From the program:** *Install – NVIDIA GPU (~6 GB download)* in Flintbox LoRA › Training, or *Install training
   environment* in the LLM Builder.
 
 The size is disk space and download, not GPU memory. The variant is chosen automatically by the installer (CUDA when
@@ -37,9 +37,9 @@ an NVIDIA driver is present) and by hand in the program:
 
 Both variants install transformers, peft, accelerate, datasets, safetensors, sentencepiece, huggingface_hub and
 protobuf. The LLM Builder adds flash-linear-attention and triton-windows when a Qwen 3.5 model needs them. The
-environment is shared by Kova LoRA, the LLM Builder, the test bench and the model inspector.
+environment is shared by Flintbox LoRA, the LLM Builder, the test bench and the model inspector.
 
-Kova sets `USE_HUB_KERNELS=NO` for every child process. Without it, newer transformers versions download Triton-based
+Flintbox sets `USE_HUB_KERNELS=NO` for every child process. Without it, newer transformers versions download Triton-based
 kernels while loading a model, and that fails on Windows.
 
 ## Choosing a base model
@@ -54,13 +54,13 @@ models need `HF_TOKEN` (Settings › Secrets).
 
 ## Datasets
 
-Datasets are JSONL files in `~/.kova/train/datasets/`, shared with the LLM Builder's chat fine-tuning.
+Datasets are JSONL files in `~/.flintbox/train/datasets/`, shared with the LLM Builder's chat fine-tuning.
 
 | Source | How |
 |---|---|
-| Your conversations | Select Kova sessions; tool calls and tool results are kept, so the model learns your tool workflow |
+| Your conversations | Select Flintbox sessions; tool calls and tool results are kept, so the model learns your tool workflow |
 | JSONL import | `messages` (OpenAI chat format), ShareGPT (`conversations` with `from` / `value`), Alpaca (`instruction`, `input`, `output`); converted to `messages` |
-| From a knowledge base | The active model writes question–answer pairs from the chunks of a Kova RAG knowledge base (default: 2 pairs per chunk, up to 60 chunks) |
+| From a knowledge base | The active model writes question–answer pairs from the chunks of a Flintbox RAG knowledge base (default: 2 pairs per chunk, up to 60 chunks) |
 | Hugging Face | Any chat dataset, by repo id |
 
 Every record ends up as `{"messages": [...]}`, optionally with `tools`. An optional system prompt can be put in front
@@ -105,7 +105,7 @@ with the trained adapter.
 
 ## Outputs
 
-Each run writes into its output folder: the training folder you chose, or `~/.kova/train/jobs/<id>`.
+Each run writes into its output folder: the training folder you chose, or `~/.flintbox/train/jobs/<id>`.
 
 | Path | Content |
 |---|---|
@@ -124,11 +124,11 @@ Every finished training is a model of its own. For each one you choose an engine
 | Engine | What runs |
 |---|---|
 | llama.cpp: standalone | The merged, quantized GGUF |
-| llama.cpp: base + adapter | A shared quantized base-model GGUF (in `<training folder>/base-models`, or `~/.kova/models/gguf` without a training folder; reused by every run of that base) plus `adapter-lora.gguf`, with adjustable LoRA strength |
+| llama.cpp: base + adapter | A shared quantized base-model GGUF (in `<training folder>/base-models`, or `~/.flintbox/models/gguf` without a training folder; reused by every run of that base) plus `adapter-lora.gguf`, with adjustable LoRA strength |
 | Ollama | Imported with `ollama create` from the GGUF |
 
-Nothing enters Kova's model picker by itself. *Add to Kova* and *Remove from Kova* work per engine. See
-[Kova engine](engine.md).
+Nothing enters Flintbox's model picker by itself. *Add to Flintbox* and *Remove from Flintbox* work per engine. See
+[Flintbox engine](engine.md).
 
 ## Test bench
 

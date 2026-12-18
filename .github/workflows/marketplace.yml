@@ -1,13 +1,13 @@
-# Publishes the VS Code extension of a Kova release to the Visual Studio Marketplace and to Open VSX.
+# Publishes the VS Code extension of a Flintbox release to the Visual Studio Marketplace and to Open VSX.
 #
-# Runs when a GitHub release is published (or by hand for a tag). It takes kova-<version>.vsix from the release –
+# Runs when a GitHub release is published (or by hand for a tag). It takes flintbox-<version>.vsix from the release –
 # the file the release workflow built – checks it against the release's SHA256SUMS.txt and publishes it unchanged.
 #
 # No access token is stored: both registries use Trusted Publishing, which trusts this workflow file of this
 # repository through GitHub's OIDC token. Each registry is switched on by a repository variable once its trusted
 # publisher is registered (see docs/vscode.md › Publishing):
-#   VSCE_PUBLISH = true   Visual Studio Marketplace, publisher "kova"
-#   OVSX_PUBLISH = true   Open VSX, namespace "kova"
+#   VSCE_PUBLISH = true   Visual Studio Marketplace, publisher "flintbox"
+#   OVSX_PUBLISH = true   Open VSX, namespace "flintbox"
 name: Publish the VS Code extension
 
 on:
@@ -42,9 +42,9 @@ jobs:
       - name: Take the extension from the release
         run: |
           case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release tag: $TAG"; exit 1 ;; esac
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "kova-${TAG#v}.vsix" -p SHA256SUMS.txt
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "flintbox-${TAG#v}.vsix" -p SHA256SUMS.txt
           tr -d '\r' < SHA256SUMS.txt | grep '\.vsix$' | sha256sum -c
-          echo "VSIX=kova-${TAG#v}.vsix" >> "$GITHUB_ENV"
+          echo "VSIX=flintbox-${TAG#v}.vsix" >> "$GITHUB_ENV"
 
       - name: Visual Studio Marketplace
         if: vars.VSCE_PUBLISH == 'true'

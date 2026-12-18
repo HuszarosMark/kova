@@ -1,30 +1,32 @@
-# Kova
+# Flintbox
 
 **A desktop suite for getting the most out of open-weight language models on your own hardware:
 run them, connect them to tools and knowledge, adapt them, build new small ones, and look inside them.**
 
-Kova is one code base that ships as four Windows programs. They share one data folder, one model registry and one
+*Flintbox was called Kova until version 0.14.0. Upgrading keeps your data; see the [changelog](CHANGELOG.md).*
+
+Flintbox is one code base that ships as four Windows programs. They share one data folder, one model registry and one
 training environment, so a model or knowledge base produced in one program can be used in the others at once.
 
 | Program | Role in the model lifecycle | Guide |
 |---|---|---|
-| **Kova** | *Use.* An agent for local models: tool calling, MCP plugins, skills, subagents, permissions, memory. | [docs/kova.md](docs/kova.md) |
-| **Kova RAG** | *Ground.* Knowledge bases from files and whole websites, hybrid keyword + vector search, a research chat with citations. | [docs/rag.md](docs/rag.md) |
-| **Kova LoRA** | *Adapt.* LoRA / QLoRA fine-tuning, dataset generation, a test bench, model insight, GGUF export. | [docs/lora.md](docs/lora.md) |
-| **Kova LLM Builder** | *Build.* New small models: inherit layers of a teacher, distill into a new shape, or train from scratch. | [docs/llm-builder.md](docs/llm-builder.md) |
+| **Flintbox** | *Use.* An agent for local models: tool calling, MCP plugins, skills, subagents, permissions, memory. | [docs/flintbox.md](docs/flintbox.md) |
+| **Flintbox RAG** | *Ground.* Knowledge bases from files and whole websites, hybrid keyword + vector search, a research chat with citations. | [docs/rag.md](docs/rag.md) |
+| **Flintbox LoRA** | *Adapt.* LoRA / QLoRA fine-tuning, dataset generation, a test bench, model insight, GGUF export. | [docs/lora.md](docs/lora.md) |
+| **Flintbox LLM Builder** | *Build.* New small models: inherit layers of a teacher, distill into a new shape, or train from scratch. | [docs/llm-builder.md](docs/llm-builder.md) |
 
-Kova's agent is also available **in VS Code**, as a chat panel that works in the open folder
+Flintbox's agent is also available **in VS Code**, as a chat panel that works in the open folder
 ([docs/vscode.md](docs/vscode.md)).
 
-Shared by all four: the **Kova engine** (llama.cpp runtime, [docs/engine.md](docs/engine.md)), **My models**, the
+Shared by all four: the **Flintbox engine** (llama.cpp runtime, [docs/engine.md](docs/engine.md)), **My models**, the
 **Model inspector** and the **Hugging Face browser**.
 
 ```mermaid
 flowchart LR
-    HF[Hugging Face<br/>Ollama · GGUF] -->|discover, download| RUN[Run<br/>Kova engine · Ollama]
-    RUN --> USE[Use<br/>Kova agent]
-    KB[Ground<br/>Kova RAG] --> USE
-    KB -->|datasets| ADAPT[Adapt<br/>Kova LoRA]
+    HF[Hugging Face<br/>Ollama · GGUF] -->|discover, download| RUN[Run<br/>Flintbox engine · Ollama]
+    RUN --> USE[Use<br/>Flintbox agent]
+    KB[Ground<br/>Flintbox RAG] --> USE
+    KB -->|datasets| ADAPT[Adapt<br/>Flintbox LoRA]
     KB -->|training text| BUILD[Build<br/>LLM Builder]
     ADAPT -->|GGUF + adapter| RUN
     BUILD -->|GGUF| RUN
@@ -36,10 +38,10 @@ flowchart LR
 - **Local first.** Every server listens on `127.0.0.1` only. Nothing leaves the machine unless you connect a cloud
   provider, use a web tool, or download from Hugging Face.
 - **No lock-in.** Any OpenAI-compatible endpoint works: llama.cpp, Ollama, LM Studio, vLLM, or a cloud API. Every
-  trained or built model is written as a standard **GGUF** (plus safetensors), and runs without Kova.
+  trained or built model is written as a standard **GGUF** (plus safetensors), and runs without Flintbox.
 - **Fit the hardware you have.** Size advisors, VRAM checks, 4-bit training, layer-wise training and an automatic
   speed optimizer are built for a 6–24 GB consumer GPU, and they say plainly when something will not fit.
-- **The GPU has one owner.** Training jobs unload Kova's own engines and Ollama models first, and list any other
+- **The GPU has one owner.** Training jobs unload Flintbox's own engines and Ollama models first, and list any other
   program that is still using the GPU.
 - **Transparent.** Every job writes a log and a machine-readable record. Data preparation writes a manifest that says
   what was kept and why the rest was dropped. Model internals can be inspected down to single neurons.
@@ -67,31 +69,31 @@ flowchart LR
 | Training (LoRA, Builder) | NVIDIA GPU with CUDA, 6 GB VRAM; 16 GB RAM; ~8 GB free disk for the training environment | RTX 3060 Laptop 6 GB, 64 GB RAM |
 
 Nothing else has to be installed. The installer brings every tool the programs use (see below). Ollama remains
-optional: if it is present, the Kova engine prefers its CUDA build of `llama-server`.
+optional: if it is present, the Flintbox engine prefers its CUDA build of `llama-server`.
 
 ## Install
 
-1. Download `Kova-Setup-<version>.exe` from [Releases](../../releases) (about 120 MB).
+1. Download `Flintbox-Setup-<version>.exe` from [Releases](../../releases) (about 120 MB).
    The installer is not code-signed yet, so Windows shows *Unknown publisher*; GitHub lists each file's SHA-256
    checksum on the release page.
-2. Run it. No administrator rights are needed: it installs into `%LOCALAPPDATA%\Programs\Kova`.
+2. Run it. No administrator rights are needed: it installs into `%LOCALAPPDATA%\Programs\Flintbox`.
 3. Choose a setup type:
 
 | Setup type | Programs | Downloaded during setup |
 |---|---|---|
-| **Everything** (default) | Kova, Kova RAG, Kova LoRA, Kova LLM Builder | **+ ~6 GB**: the training environment |
-| **Kova and Kova RAG only** | Kova, Kova RAG | nothing |
+| **Everything** (default) | Flintbox, Flintbox RAG, Flintbox LoRA, Flintbox LLM Builder | **+ ~6 GB**: the training environment |
+| **Flintbox and Flintbox RAG only** | Flintbox, Flintbox RAG | nothing |
 | **Custom** | your choice | + ~6 GB only if *Training environment* is ticked |
 
-> **About the 6 GB.** Kova LoRA and Kova LLM Builder train with PyTorch, which is too large to ship inside an
+> **About the 6 GB.** Flintbox LoRA and Flintbox LLM Builder train with PyTorch, which is too large to ship inside an
 > installer. When the *Training environment* component is selected, setup downloads it **once**, after the files are
 > copied, and shows its progress in a console window:
 > - PyTorch with CUDA and the training libraries;
 > - Python 3.12, fetched by uv.
 >
-> About 6 GB, typically 5–20 minutes, into `%USERPROFILE%\.kova\train-env`. The component is only useful together
-> with Kova LoRA or Kova LLM Builder, and the installer says so if the selection does not match. A setup with only
-> Kova and Kova RAG downloads nothing. If the download is skipped or fails, both training programs offer it again
+> About 6 GB, typically 5–20 minutes, into `%USERPROFILE%\.flintbox\train-env`. The component is only useful together
+> with Flintbox LoRA or Flintbox LLM Builder, and the installer says so if the selection does not match. A setup with only
+> Flintbox and Flintbox RAG downloads nothing. If the download is skipped or fails, both training programs offer it again
 > with an *Install training environment* button. On a later upgrade an existing environment is detected and nothing
 > is downloaded again. On a machine without an NVIDIA GPU, the CPU build of PyTorch (~1 GB) is installed instead.
 
@@ -103,40 +105,40 @@ optional: if it is present, the Kova engine prefers its CUDA build of `llama-ser
 | MinGit | 2.56.1 | Plugin and marketplace installs |
 | Node.js | 26.15.1 | `npx` MCP servers |
 | ripgrep | 16.0.0 | The agent's `grep` tool |
-| llama.cpp (Vulkan + CPU) | b13435 | Kova engine: `llama-server`, `llama-quantize`; runs on NVIDIA, AMD and Intel GPUs |
+| llama.cpp (Vulkan + CPU) | b13435 | Flintbox engine: `llama-server`, `llama-quantize`; runs on NVIDIA, AMD and Intel GPUs |
 | llama.cpp GGUF converters | b13435 | GGUF export of trained and built models |
 
 Upgrades install over the previous version. Settings, conversations, knowledge bases, models and the training
-environment are kept. Uninstalling removes the programs and their tools; your data in `%USERPROFILE%\.kova`
+environment are kept. Uninstalling removes the programs and their tools; your data in `%USERPROFILE%\.flintbox`
 (including the training environment) stays until you delete it.
 
 ### VS Code extension
 
-The Kova chat panel for VS Code is **Kova Agent** in the Extensions view (Visual Studio Marketplace and Open VSX).
-Install Kova first, then search for *Kova Agent* and install it; each release also has `kova-<version>.vsix` for
-*Extensions* › **…** › *Install from VSIX…*. The extension starts Kova's server itself and uses your models and
+The Flintbox chat panel for VS Code is **Flintbox** in the Extensions view (Visual Studio Marketplace and Open VSX).
+Install Flintbox first, then search for *Flintbox* and install it; each release also has `flintbox-<version>.vsix` for
+*Extensions* › **…** › *Install from VSIX…*. The extension starts Flintbox's server itself and uses your models and
 settings. You choose whether it may change files only in the open folder or anywhere. Details:
 [vscode/README.md](vscode/README.md).
 
 ## Quick start
 
-1. **Connect a model.** Kova › Settings › Models › *Add connection*. Running local servers are found automatically.
+1. **Connect a model.** Flintbox › Settings › Models › *Add connection*. Running local servers are found automatically.
 2. **Chat.** Pick a working folder and a permission mode, then ask. Start in *Ask* mode: every change waits for your approval.
-3. **Add knowledge.** Kova RAG › *New knowledge base*, add folders or a website, choose an embedding model
-   (`bge-m3` for multilingual text) and index. Attach the knowledge base to any Kova chat from the Context tab.
-4. **Adapt a model.** Kova LoRA › *Quick training*: pick a base model sized for your GPU, a dataset and a goal.
-5. **Build a model.** Kova LLM Builder: choose a start mode, check the size advisor, add data, press *Build*.
+3. **Add knowledge.** Flintbox RAG › *New knowledge base*, add folders or a website, choose an embedding model
+   (`bge-m3` for multilingual text) and index. Attach the knowledge base to any Flintbox chat from the Context tab.
+4. **Adapt a model.** Flintbox LoRA › *Quick training*: pick a base model sized for your GPU, a dataset and a goal.
+5. **Build a model.** Flintbox LLM Builder: choose a start mode, check the size advisor, add data, press *Build*.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
 | [Architecture](docs/architecture.md) | Processes, ports, the shared data folder, runtimes, jobs, security model |
-| [Kova](docs/kova.md) | Agent loop, tools, permissions, context, memory and skills, subagents, MCP and extensions |
-| [Kova RAG](docs/rag.md) | Sources, extraction, chunking, crawler, embeddings, hybrid search, research chat, database schema |
-| [Kova LoRA](docs/lora.md) | Training environment, datasets, parameters, outputs, My models, test bench, insight |
-| [Kova engine](docs/engine.md) | llama.cpp discovery, deployment modes, launch flags, GGUF export |
-| [Kova LLM Builder](docs/llm-builder.md) | Start modes, architectures, size advisor, data and quality, speed optimizer, output, model inspector |
+| [Flintbox](docs/flintbox.md) | Agent loop, tools, permissions, context, memory and skills, subagents, MCP and extensions |
+| [Flintbox RAG](docs/rag.md) | Sources, extraction, chunking, crawler, embeddings, hybrid search, research chat, database schema |
+| [Flintbox LoRA](docs/lora.md) | Training environment, datasets, parameters, outputs, My models, test bench, insight |
+| [Flintbox engine](docs/engine.md) | llama.cpp discovery, deployment modes, launch flags, GGUF export |
+| [Flintbox LLM Builder](docs/llm-builder.md) | Start modes, architectures, size advisor, data and quality, speed optimizer, output, model inspector |
 | [VS Code](docs/vscode.md) | The VS Code extension: install, settings, file access, how it works |
 | [Release builds](docs/signing.md) | Building releases on GitHub Actions, and the prepared (not yet active) code signing |
 | [Configuration](docs/configuration.md) | `config.json` reference, environment variables, files on disk |
@@ -150,13 +152,13 @@ CLI (`gh`, used to verify the checksums of the bundled tools).
 
 ```powershell
 uv sync
-uv run kova-desktop                       # Kova in a desktop window
-uv run kova-rag                           # Kova RAG
-uv run kova-lora                          # Kova LoRA
-uv run kova-builder                       # Kova LLM Builder
-uv run kova --app rag --port 7870         # any program in browser mode: core | rag | lora | builder
+uv run flintbox-desktop                       # Flintbox in a desktop window
+uv run flintbox-rag                           # Flintbox RAG
+uv run flintbox-lora                          # Flintbox LoRA
+uv run flintbox-builder                       # Flintbox LLM Builder
+uv run flintbox --app rag --port 7870         # any program in browser mode: core | rag | lora | builder
 powershell -File packaging\build.ps1      # PyInstaller (4 exes, one shared runtime) + bundled tools + Inno Setup → build\installer
-uv run python packaging/vsix.py           # VS Code extension only → build\installer\kova-<version>.vsix
+uv run python packaging/vsix.py           # VS Code extension only → build\installer\flintbox-<version>.vsix
 ```
 
 The same build also runs on GitHub Actions ([release workflow](.github/workflows/release.yml), see
@@ -165,7 +167,7 @@ The same build also runs on GitHub Actions ([release workflow](.github/workflows
 ## Repository layout
 
 ```
-kova/
+flintbox/
   agent.py          agent loop: prompt assembly, tool dispatch, permissions, compaction, subagents, verification
   llm.py            OpenAI-compatible streaming client, Hermes/Qwen tool-call parser, reasoning channel
   server.py         FastAPI REST + WebSocket API (one server per program)
@@ -180,7 +182,7 @@ kova/
   connect.py        model connection wizard: discovery, test, context detection
   rag.py            knowledge bases: extraction, chunking, crawler, FTS5 + vector search
   hub.py            Hugging Face browser, Ollama pull, GGUF download
-  engine.py         Kova engine: llama-server discovery and lifecycle, GGUF export
+  engine.py         Flintbox engine: llama-server discovery and lifecycle, GGUF export
   train.py          training environment, datasets, LoRA jobs          (train_script.py runs in the training env)
   evals.py          test bench                                         (eval_script.py runs in the training env)
   insight.py        model insight from file headers, LoRA ΔW, vector space
@@ -199,42 +201,42 @@ packaging/          PyInstaller spec, Inno Setup script, vendor.ps1 (bundled too
 
 ## Versioning
 
-Kova follows `MAJOR.MINOR.PATCH`. Minor versions add capabilities. Patch versions only fix defects, and their changes
+Flintbox follows `MAJOR.MINOR.PATCH`. Minor versions add capabilities. Patch versions only fix defects, and their changes
 are folded into the next release's notes. Every release ships one installer that contains all four programs. See
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
-Kova does not transfer any information to other networked systems unless you specifically ask for it. It has no
+Flintbox does not transfer any information to other networked systems unless you specifically ask for it. It has no
 telemetry and no update check. It connects to other systems only for what you set up or start: the model providers
 you configure (which may be on another computer or online), web search and web pages the agent fetches when web
 access is on, MCP servers and plugin marketplaces you add, and downloads you start (models from Hugging Face or
 Ollama, the training environment from PyPI and pytorch.org, llama.cpp converters from GitHub).
 
-Kova can be uninstalled from *Windows Settings › Apps*; your data in `~/.kova` is kept unless you delete that folder.
+Flintbox can be uninstalled from *Windows Settings › Apps*; your data in `~/.flintbox` is kept unless you delete that folder.
 
 ## Security
 
-Kova runs code and changes files on your machine on a model's behalf; the permission modes decide how much of that
-needs your approval. Read [SECURITY.md](SECURITY.md) for what Kova protects against, what it does not, and how to
+Flintbox runs code and changes files on your machine on a model's behalf; the permission modes decide how much of that
+needs your approval. Read [SECURITY.md](SECURITY.md) for what Flintbox protects against, what it does not, and how to
 report a vulnerability.
 
 ## License
 
-Kova is released under the [MIT License](LICENSE).
+Flintbox is released under the [MIT License](LICENSE).
 
 The installer also contains third-party software – the Python runtime and libraries, uv, MinGit (Git for Windows,
 GPL-2.0), Node.js, ripgrep and llama.cpp – each under its own licence. The installed `THIRD-PARTY-NOTICES.txt`
 lists them with their licence texts; `packaging/notices.py` generates it during the build. Models, datasets and
-other downloads that Kova fetches on your request (from Hugging Face, Ollama, plugin marketplaces or the web) are
-not part of Kova and come under their own licences and terms.
+other downloads that Flintbox fetches on your request (from Hugging Face, Ollama, plugin marketplaces or the web) are
+not part of Flintbox and come under their own licences and terms.
 
-Kova is an independent project. It is not affiliated with or endorsed by Anthropic, Microsoft, Ollama, Hugging Face,
+Flintbox is an independent project. It is not affiliated with or endorsed by Anthropic, Microsoft, Ollama, Hugging Face,
 Alibaba (Qwen), Meta (Llama), Block (Goose) or the other projects and products whose names appear in this
-repository; the names are used only to say what Kova works with.
+repository; the names are used only to say what Flintbox works with.
 
 ## Acknowledgements
 
-Kova's memory, skills and session-search tools follow the design of [Hermes Agent](https://github.com/NousResearch/hermes-agent)
+Flintbox's memory, skills and session-search tools follow the design of [Hermes Agent](https://github.com/NousResearch/hermes-agent)
 (Nous Research). Plugins and skills use the format of Claude Code plugin marketplaces, so existing marketplaces can
 be installed as they are. Model running and conversion rely on [llama.cpp](https://github.com/ggml-org/llama.cpp).

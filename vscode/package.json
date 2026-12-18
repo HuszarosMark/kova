@@ -1,19 +1,19 @@
 {
-  "name": "kova",
-  "displayName": "Kova Agent",
-  "description": "Kova's coding agent in VS Code: chat with your local or open-weight models (llama.cpp, Ollama, LM Studio, any OpenAI-compatible server), edit code, run commands, search the web – with your permission settings. Needs the free Kova app for Windows.",
-  "version": "0.13.8",
-  "publisher": "kova",
+  "name": "flintbox",
+  "displayName": "Flintbox",
+  "description": "Flintbox's coding agent in VS Code: chat with your local or open-weight models (llama.cpp, Ollama, LM Studio, any OpenAI-compatible server), edit code, run commands, search the web – with your permission settings. Needs the free Flintbox app for Windows.",
+  "version": "0.14.0",
+  "publisher": "flintbox",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/HuszarosMark/kova" },
-  "homepage": "https://github.com/HuszarosMark/kova#readme",
-  "bugs": { "url": "https://github.com/HuszarosMark/kova/issues" },
+  "repository": { "type": "git", "url": "https://github.com/HuszarosMark/flintbox" },
+  "homepage": "https://github.com/HuszarosMark/flintbox#readme",
+  "bugs": { "url": "https://github.com/HuszarosMark/flintbox/issues" },
   "pricing": "Free",
   "galleryBanner": { "color": "#16181d", "theme": "dark" },
-  "icon": "media/kova.png",
+  "icon": "media/flintbox.png",
   "engines": { "vscode": "^1.90.0" },
   "capabilities": {
-    "untrustedWorkspaces": { "supported": false, "description": "Kova runs commands and changes files in the open folder." },
+    "untrustedWorkspaces": { "supported": false, "description": "Flintbox runs commands and changes files in the open folder." },
     "virtualWorkspaces": false
   },
   "categories": ["AI", "Chat", "Programming Languages"],
@@ -22,36 +22,36 @@
   "activationEvents": ["onStartupFinished"],
   "contributes": {
     "viewsContainers": {
-      "activitybar": [{ "id": "kova", "title": "Kova", "icon": "media/kova.svg" }]
+      "activitybar": [{ "id": "flintbox", "title": "Flintbox", "icon": "media/flintbox.svg" }]
     },
     "views": {
-      "kova": [{ "type": "webview", "id": "kova.chat", "name": "Chat" }]
+      "flintbox": [{ "type": "webview", "id": "flintbox.chat", "name": "Chat" }]
     },
     "commands": [
-      { "command": "kova.newChat", "title": "Kova: New chat", "icon": "$(add)" },
-      { "command": "kova.history", "title": "Kova: Open an earlier chat", "icon": "$(history)" },
-      { "command": "kova.askAboutSelection", "title": "Kova: Ask about the selection" },
-      { "command": "kova.addProblems", "title": "Kova: Add problems of the open file to the chat" },
-      { "command": "kova.restartServer", "title": "Kova: Restart the Kova server" },
-      { "command": "kova.showLog", "title": "Kova: Show the server log" },
-      { "command": "kova.downloadApp", "title": "Kova: Download the Kova app" }
+      { "command": "flintbox.newChat", "title": "Flintbox: New chat", "icon": "$(add)" },
+      { "command": "flintbox.history", "title": "Flintbox: Open an earlier chat", "icon": "$(history)" },
+      { "command": "flintbox.askAboutSelection", "title": "Flintbox: Ask about the selection" },
+      { "command": "flintbox.addProblems", "title": "Flintbox: Add problems of the open file to the chat" },
+      { "command": "flintbox.restartServer", "title": "Flintbox: Restart the Flintbox server" },
+      { "command": "flintbox.showLog", "title": "Flintbox: Show the server log" },
+      { "command": "flintbox.downloadApp", "title": "Flintbox: Download the Flintbox app" }
     ],
     "menus": {
       "view/title": [
-        { "command": "kova.newChat", "when": "view == kova.chat", "group": "navigation@1" },
-        { "command": "kova.history", "when": "view == kova.chat", "group": "navigation@2" }
+        { "command": "flintbox.newChat", "when": "view == flintbox.chat", "group": "navigation@1" },
+        { "command": "flintbox.history", "when": "view == flintbox.chat", "group": "navigation@2" }
       ],
       "editor/context": [
-        { "command": "kova.askAboutSelection", "when": "editorHasSelection", "group": "kova@1" }
+        { "command": "flintbox.askAboutSelection", "when": "editorHasSelection", "group": "flintbox@1" }
       ]
     },
     "keybindings": [
-      { "command": "kova.askAboutSelection", "key": "ctrl+alt+k", "when": "editorTextFocus" }
+      { "command": "flintbox.askAboutSelection", "key": "ctrl+alt+k", "when": "editorTextFocus" }
     ],
     "configuration": {
-      "title": "Kova",
+      "title": "Flintbox",
       "properties": {
-        "kova.fileAccess": {
+        "flintbox.fileAccess": {
           "type": "string",
           "scope": "application",
           "enum": ["workspace", "machine"],
@@ -60,27 +60,27 @@
             "Files anywhere on this computer (changes outside the folder still ask unless the permission mode is YOLO)."
           ],
           "default": "workspace",
-          "description": "Where Kova may create and change files."
+          "description": "Where Flintbox may create and change files."
         },
-        "kova.permissionMode": {
+        "flintbox.permissionMode": {
           "type": "string",
           "scope": "application",
           "enum": ["plan", "ask", "auto_edit", "yolo"],
           "enumDescriptions": [
-            "Read only: Kova makes a plan for you to approve.",
+            "Read only: Flintbox makes a plan for you to approve.",
             "Every file change and command waits for your approval (shown as a diff).",
             "File changes and commands that stay inside the folder run; risky commands and anything outside ask.",
             "Everything runs without asking (still limited by File access)."
           ],
           "default": "ask",
-          "description": "How much Kova may do without asking."
+          "description": "How much Flintbox may do without asking."
         },
-        "kova.webAccess": { "type": "boolean", "scope": "application", "default": true, "description": "Allow web search and reading web pages." },
-        "kova.includeEditorContext": { "type": "boolean", "default": true, "description": "Send the open file's name and the selected text with each message." },
-        "kova.saveBeforeSend": { "type": "boolean", "default": true, "description": "Save unsaved files of the open folder before each message. Kova reads and changes the files on disk, so unsaved editor changes would be invisible to it, and saving them later would overwrite its changes." },
-        "kova.installPath": { "type": "string", "scope": "machine", "default": "", "description": "Kova's install folder. Empty: %LOCALAPPDATA%\\Programs\\Kova." },
-        "kova.serverUrl": { "type": "string", "scope": "machine", "default": "", "description": "Use an already running Kova server (e.g. http://127.0.0.1:7860) instead of starting one." },
-        "kova.serverCommand": { "type": "string", "scope": "machine", "default": "", "description": "Advanced: command that starts a headless Kova server (for running Kova from source). {port} and {pid} are replaced." }
+        "flintbox.webAccess": { "type": "boolean", "scope": "application", "default": true, "description": "Allow web search and reading web pages." },
+        "flintbox.includeEditorContext": { "type": "boolean", "default": true, "description": "Send the open file's name and the selected text with each message." },
+        "flintbox.saveBeforeSend": { "type": "boolean", "default": true, "description": "Save unsaved files of the open folder before each message. Flintbox reads and changes the files on disk, so unsaved editor changes would be invisible to it, and saving them later would overwrite its changes." },
+        "flintbox.installPath": { "type": "string", "scope": "machine", "default": "", "description": "Flintbox's install folder. Empty: %LOCALAPPDATA%\\Programs\\Flintbox." },
+        "flintbox.serverUrl": { "type": "string", "scope": "machine", "default": "", "description": "Use an already running Flintbox server (e.g. http://127.0.0.1:7860) instead of starting one." },
+        "flintbox.serverCommand": { "type": "string", "scope": "machine", "default": "", "description": "Advanced: command that starts a headless Flintbox server (for running Flintbox from source). {port} and {pid} are replaced." }
       }
     }
   }

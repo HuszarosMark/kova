@@ -1,8 +1,8 @@
-# Kova RAG
+# Flintbox RAG
 
-Kova RAG turns files, folders and websites into **knowledge bases** that any Kova model can search, and adds a
-**research chat** that answers from them with citations. Knowledge bases are shared: a Kova chat can attach any of
-them (right panel › Context), and Kova LoRA and the LLM Builder can use them as training data.
+Flintbox RAG turns files, folders and websites into **knowledge bases** that any Flintbox model can search, and adds a
+**research chat** that answers from them with citations. Knowledge bases are shared: a Flintbox chat can attach any of
+them (right panel › Context), and Flintbox LoRA and the LLM Builder can use them as training data.
 
 - [Pipeline](#pipeline)
 - [Sources](#sources)
@@ -127,7 +127,7 @@ If the embedding server is unreachable during a search, the keyword results are 
 
 ## Research chat
 
-Kova RAG's chat is a constrained agent built for questions:
+Flintbox RAG's chat is a constrained agent built for questions:
 
 - **Tools:** only `knowledge_search`, `web_search` and `web_fetch`. It cannot change files or run commands.
 - **Method:**
@@ -159,28 +159,28 @@ index; the run reports it as *not found*. Remove the source to drop its document
 
 ## Watching folders
 
-Switch on *Watch for changes and update automatically* in a knowledge base, and Kova keeps its index current by itself:
+Switch on *Watch for changes and update automatically* in a knowledge base, and Flintbox keeps its index current by itself:
 
 - **What is watched:** the folder, drive and single-file sources. Websites are not watched; press *Refresh* for them.
-- **How:** Kova uses the operating system's change notifications (`ReadDirectoryChangesW` on Windows), so an idle
+- **How:** Flintbox uses the operating system's change notifications (`ReadDirectoryChangesW` on Windows), so an idle
   watcher costs nothing, even on a whole drive. Changes are collected for 2.5 seconds, then only the changed files are
   processed: new and modified files are extracted, chunked and embedded, deleted or moved-away files and folders leave
   the index. The rest of the drive is not walked again.
-- **Skipped:** the folders Kova never indexes (`.git`, `node_modules`, `.venv` and the like), Office lock files
+- **Skipped:** the folders Flintbox never indexes (`.git`, `node_modules`, `.venv` and the like), Office lock files
   (`~$…`) and temporary download files.
-- **Catching up:** when watching starts (Kova starts, the switch is turned on, a drive is plugged back in), one normal
+- **Catching up:** when watching starts (Flintbox starts, the switch is turned on, a drive is plugged back in), one normal
   incremental index picks up whatever changed while nothing was watching.
-- **Drives without notifications:** some network shares do not send them. Kova then polls that source every 20
+- **Drives without notifications:** some network shares do not send them. Flintbox then polls that source every 20
   seconds; the knowledge base shows *polling*.
 - **Errors:** if an update fails (for example the embedding server is not running), the same files are tried again a
   minute later.
-- **Which app watches:** Kova and Kova RAG both can; whichever starts first runs the watchers for every knowledge base
-  (`~/.kova/rag/watch.lock`), and its state is in `~/.kova/rag/watch.json`. The watchers run only while one of these
-  apps (or the VS Code extension's Kova server) is running.
+- **Which app watches:** Flintbox and Flintbox RAG both can; whichever starts first runs the watchers for every knowledge base
+  (`~/.flintbox/rag/watch.lock`), and its state is in `~/.flintbox/rag/watch.json`. The watchers run only while one of these
+  apps (or the VS Code extension's Flintbox server) is running.
 
 ## Database schema
 
-All knowledge bases live in one SQLite database: `~/.kova/rag/rag.db` (WAL mode).
+All knowledge bases live in one SQLite database: `~/.flintbox/rag/rag.db` (WAL mode).
 
 | Table | Columns | Meaning |
 |---|---|---|
@@ -194,8 +194,8 @@ Timestamps are Unix seconds.
 ## Inspecting the database
 
 Any SQLite browser can open `rag.db`, for example [DB Browser for SQLite](https://sqlitebrowser.org/). **Open it
-read-only** (`Open Database Read Only`, or the `-R` command-line switch), and preferably while Kova RAG is not
-indexing. Edits made outside Kova can break the FTS index.
+read-only** (`Open Database Read Only`, or the `-R` command-line switch), and preferably while Flintbox RAG is not
+indexing. Edits made outside Flintbox can break the FTS index.
 
 Useful queries:
 
@@ -213,7 +213,7 @@ SELECT title, path, n_chunks, size FROM docs ORDER BY n_chunks DESC LIMIT 20;
 SELECT ord, length(text), text FROM chunks
 WHERE doc = (SELECT id FROM docs WHERE path = 'https://example.com/docs/') ORDER BY ord;
 
--- keyword search exactly as Kova runs it
+-- keyword search exactly as Flintbox runs it
 SELECT d.title, snippet(chunks_fts, 0, '[', ']', '…', 12)
 FROM chunks_fts JOIN chunks k ON k.id = chunks_fts.rowid JOIN docs d ON d.id = k.doc
 WHERE chunks_fts MATCH 'keyword' ORDER BY rank LIMIT 10;
@@ -222,7 +222,7 @@ WHERE chunks_fts MATCH 'keyword' ORDER BY rank LIMIT 10;
 SELECT length(vec) / 4 AS dims FROM chunks WHERE vec IS NOT NULL LIMIT 1;
 ```
 
-The vector space itself can be viewed in Kova LoRA › Insight › *Vector space*. It shows a 2-D PCA projection of
+The vector space itself can be viewed in Flintbox LoRA › Insight › *Vector space*. It shows a 2-D PCA projection of
 the chunks, where a question lands, and its nearest excerpts.
 
 ## Choosing an embedding model
@@ -233,7 +233,7 @@ the chunks, where a question lands, and its nearest excerpts.
 | `nomic-embed-text` | ~270 MB | 768 | English text, low memory |
 | `mxbai-embed-large` | ~670 MB | 1024 | English text, higher quality |
 
-Both recommended models can be pulled from Kova RAG with one click, or found in the Models hub under *Embedding*.
+Both recommended models can be pulled from Flintbox RAG with one click, or found in the Models hub under *Embedding*.
 
 ## Limits
 

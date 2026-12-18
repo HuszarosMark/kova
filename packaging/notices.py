@@ -1,4 +1,4 @@
-"""Write build/dist/Kova/THIRD-PARTY-NOTICES.txt and LICENSE.txt: Kova's own licence, then the licence of every
+"""Write build/dist/Flintbox/THIRD-PARTY-NOTICES.txt and LICENSE.txt: Flintbox's own licence, then the licence of every
 component the installer ships – the Python runtime and libraries frozen by PyInstaller, and the bundled tools.
 
 Run by build.ps1 after vendor.ps1, with the project's environment (uv run python packaging/notices.py).
@@ -11,7 +11,7 @@ from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "build" / "dist" / "Kova"
+DIST = ROOT / "build" / "dist" / "Flintbox"
 TOOLS = DIST / "tools"
 RULE = "=" * 100
 
@@ -22,7 +22,7 @@ TOOLS_INFO = [
     ("MinGit (Git for Windows)", "the Git and Git for Windows contributors", "GPL-2.0 (Git), various (bundled parts)",
      "tools/git/LICENSE.txt, tools/git/usr/share/licenses, tools/git/ucrt64/share/licenses",
      "https://github.com/git-for-windows/git – the complete corresponding source of the bundled release is published "
-     "with that release (tag {git}) at https://github.com/git-for-windows/git/releases/tag/{git}. Kova ships the "
+     "with that release (tag {git}) at https://github.com/git-for-windows/git/releases/tag/{git}. Flintbox ships the "
      "unmodified MinGit build."),
     ("Node.js", "Node.js contributors and the OpenJS Foundation", "MIT (and the licences listed in its LICENSE file)",
      "tools/node/LICENSE", "https://github.com/nodejs/node"),
@@ -36,9 +36,9 @@ TOOLS_INFO = [
 
 
 def runtime_dists() -> list[metadata.Distribution]:
-    """Kova's runtime dependencies and theirs (what PyInstaller freezes), without the build tools."""
+    """Flintbox's runtime dependencies and theirs (what PyInstaller freezes), without the build tools."""
     seen: dict[str, metadata.Distribution] = {}
-    todo = ["kova"]
+    todo = ["flintbox"]
     while todo:
         name = re.split(r"[\s;\[<>=!~]", todo.pop(), maxsplit=1)[0].lower().replace("_", "-")
         if not name or name in seen:
@@ -54,7 +54,7 @@ def runtime_dists() -> list[metadata.Distribution]:
             if "sys_platform" in req and "win32" not in req and "!=" not in req:
                 continue
             todo.append(req)
-    seen.pop("kova", None)
+    seen.pop("flintbox", None)
     return sorted(seen.values(), key=lambda d: d.metadata["Name"].lower())
 
 
@@ -83,9 +83,9 @@ def licence_texts(d: metadata.Distribution) -> list[tuple[str, str]]:
 
 def main():
     git = next((m.group(1) for m in [re.search(r'git\s*=\s*"([^"]+)"', (ROOT / "packaging" / "vendor.ps1").read_text())] if m), "")
-    lines = ["Kova – third-party notices", RULE,
-             "Kova itself is licensed under the MIT License (LICENSE.txt). The installer also contains the software",
-             "listed below, each under its own licence. Nothing below is modified by Kova unless noted.", ""]
+    lines = ["Flintbox – third-party notices", RULE,
+             "Flintbox itself is licensed under the MIT License (LICENSE.txt). The installer also contains the software",
+             "listed below, each under its own licence. Nothing below is modified by Flintbox unless noted.", ""]
     lines += ["BUNDLED TOOLS (folder tools\\)", RULE]
     for name, who, lic, where, src in TOOLS_INFO:
         lines += [f"{name}", f"  Copyright: {who}", f"  Licence:   {lic}", f"  Licence text in the install: {where}",

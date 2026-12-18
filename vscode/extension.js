@@ -1,5 +1,5 @@
-// Kova for VS Code: a chat panel for Kova's agent.
-// The extension starts a headless Kova server from the installed Kova (one per VS Code window) and hosts the chat
+// Flintbox for VS Code: a chat panel for Flintbox's agent.
+// The extension starts a headless Flintbox server from the installed Flintbox (one per VS Code window) and hosts the chat
 // webview. The webview talks to the server directly (REST + WebSocket on 127.0.0.1); the extension supplies what only
 // VS Code knows: the open folder, the active editor and selection, problems, native diffs for proposed edits.
 const vscode = require("vscode");
@@ -10,16 +10,16 @@ const os = require("os");
 const path = require("path");
 const http = require("http");
 
-const DOWNLOAD_URL = "https://github.com/HuszarosMark/kova/releases/latest";
+const DOWNLOAD_URL = "https://github.com/HuszarosMark/flintbox/releases/latest";
 
 let server = null;          // { url, proc }
 let starting = null;        // Promise<string> while the server starts
 let log;                    // OutputChannel
 let view = null;            // the chat WebviewView
-const proposals = new Map(); // kova-proposed: URIs -> proposed file content
+const proposals = new Map(); // flintbox-proposed: URIs -> proposed file content
 
-function cfg() { return vscode.workspace.getConfiguration("kova"); }
-// Settings that decide which program runs, which server is trusted or what Kova may do are read from the user's own
+function cfg() { return vscode.workspace.getConfiguration("flintbox"); }
+// Settings that decide which program runs, which server is trusted or what Flintbox may do are read from the user's own
 // settings only: a folder's .vscode/settings.json must not be able to change them (package.json also scopes them).
 function userSetting(key) {
   const i = cfg().inspect(key) || {};
@@ -59,8 +59,8 @@ async function waitReady(url, ms) {
 }
 
 function findExe() {
-  const base = userSetting("installPath") || path.join(process.env.LOCALAPPDATA || "", "Programs", "Kova");
-  for (const n of ["Kova.exe", "Kova LoRA.exe", "Kova LLM Builder.exe", "Kova RAG.exe"]) {
+  const base = userSetting("installPath") || path.join(process.env.LOCALAPPDATA || "", "Programs", "Flintbox");
+  for (const n of ["Flintbox.exe", "Flintbox LoRA.exe", "Flintbox LLM Builder.exe", "Flintbox RAG.exe"]) {
     const p = path.join(base, n);
     if (fs.existsSync(p)) return p;
   }
@@ -73,7 +73,7 @@ async function ensureServer() {
   starting = (async () => {
     const fixed = (userSetting("serverUrl") || "").replace(/\/+$/, "");
     if (fixed) {
-      if (!(await waitReady(fixed, 5000))) throw new Error(`No Kova server answers at ${fixed}`);
+      if (!(await waitReady(fixed, 5000))) throw new Error(`No Flintbox server answers at ${fixed}`);
       server = { url: fixed, proc: null };
       return fixed;
     }
@@ -89,8 +89,8 @@ async function ensureServer() {
       const exe = findExe();
       if (!exe) {
         const e = new Error(process.platform === "win32"
-          ? "Kova is not installed on this computer."
-          : "The Kova app runs on Windows. On this system the extension can only use a Kova server set in kova.serverUrl.");
+          ? "Flintbox is not installed on this computer."
+          : "The Flintbox app runs on Windows. On this system the extension can only use a Flintbox server set in flintbox.serverUrl.");
         e.code = "NOT_INSTALLED";
         throw e;
       }
@@ -101,28 +101,28 @@ async function ensureServer() {
     proc.stdout && proc.stdout.on("data", d => log.append(d.toString()));
     proc.stderr && proc.stderr.on("data", d => log.append(d.toString()));
     proc.on("exit", code => {
-      log.appendLine(`Kova server exited (${code})`);
+      log.appendLine(`Flintbox server exited (${code})`);
       if (server && server.proc === proc) server = null;
     });
     if (!(await waitReady(url, 60000))) {
       try { proc.kill(); } catch (_) { /* gone */ }
-      throw new Error("The Kova server did not start. See: Kova: Show the server log");
+      throw new Error("The Flintbox server did not start. See: Flintbox: Show the server log");
     }
     server = { url, proc };
-    log.appendLine(`Kova server ready: ${url}`);
+    log.appendLine(`Flintbox server ready: ${url}`);
     return url;
   })();
   try { return await starting; } finally { starting = null; }
 }
 
-// Kova installed somewhere else: let the user point at the folder (saved in the user settings, never the workspace)
+// Flintbox installed somewhere else: let the user point at the folder (saved in the user settings, never the workspace)
 async function pickInstallFolder() {
-  const r = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: "Use this Kova folder",
-    title: "The folder Kova is installed in (it contains Kova.exe)" });
+  const r = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: "Use this Flintbox folder",
+    title: "The folder Flintbox is installed in (it contains Flintbox.exe)" });
   if (!r || !r.length) return false;
   const dir = r[0].fsPath;
-  if (!fs.existsSync(path.join(dir, "Kova.exe"))) {
-    vscode.window.showWarningMessage(`Kova: there is no Kova.exe in ${dir}.`);
+  if (!fs.existsSync(path.join(dir, "Flintbox.exe"))) {
+    vscode.window.showWarningMessage(`Flintbox: there is no Flintbox.exe in ${dir}.`);
     return false;
   }
   await cfg().update("installPath", dir, vscode.ConfigurationTarget.Global);
@@ -181,26 +181,26 @@ async function showDiff(tool, args) {
   if (tool === "write_file") proposed = String(args.content ?? "");
   else if (tool === "edit_file") {
     const o = String(args.old_text ?? ""), n = String(args.new_text ?? "");
-    if (!o || !current.includes(o)) { vscode.window.showWarningMessage("Kova: the text to replace was not found in the file – the edit will fail."); return; }
+    if (!o || !current.includes(o)) { vscode.window.showWarningMessage("Flintbox: the text to replace was not found in the file – the edit will fail."); return; }
     proposed = args.replace_all ? current.split(o).join(n) : current.replace(o, () => n);
   } else return;
-  const right = vscode.Uri.from({ scheme: "kova-proposed", path: "/" + path.basename(file), query: String(Date.now()) });
+  const right = vscode.Uri.from({ scheme: "flintbox-proposed", path: "/" + path.basename(file), query: String(Date.now()) });
   proposals.set(right.toString(), proposed);
   let left;
   if (exists) left = vscode.Uri.file(file);
   else {
-    left = vscode.Uri.from({ scheme: "kova-proposed", path: "/(new file)", query: "empty" + Date.now() });
+    left = vscode.Uri.from({ scheme: "flintbox-proposed", path: "/(new file)", query: "empty" + Date.now() });
     proposals.set(left.toString(), "");
   }
   await vscode.commands.executeCommand("vscode.diff", left, right,
-    `Kova proposes: ${path.basename(file)}${exists ? "" : " (new file)"}`, { preview: true, preserveFocus: true });
+    `Flintbox proposes: ${path.basename(file)}${exists ? "" : " (new file)"}`, { preview: true, preserveFocus: true });
 }
 
 // ---------------------------------------------------------------- keeping the editor and the disk in step
 const sameFile = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 const openDoc = file => vscode.workspace.textDocuments.find(d => d.uri.scheme === "file" && sameFile(d.uri.fsPath, file));
 
-// Kova reads and writes files on disk. Unsaved editor changes are saved first, so both work on the same text.
+// Flintbox reads and writes files on disk. Unsaved editor changes are saved first, so both work on the same text.
 async function saveBeforeSend() {
   if (!cfg().get("saveBeforeSend")) return [];
   const root = workspaceDir(), saved = [];
@@ -213,15 +213,15 @@ async function saveBeforeSend() {
   return saved;
 }
 
-// Kova changed a file on disk. VS Code reloads a clean editor by itself; an editor with unsaved changes keeps its own
-// text, and saving it would overwrite Kova's change, so say so.
+// Flintbox changed a file on disk. VS Code reloads a clean editor by itself; an editor with unsaved changes keeps its own
+// text, and saving it would overwrite Flintbox's change, so say so.
 async function fileChanged(file) {
   const d = openDoc(file);
   if (!d || !d.isDirty) return;
   const name = path.basename(file);
   const pick = await vscode.window.showWarningMessage(
-    `Kova changed ${name} on disk, but the editor has unsaved changes. Saving now would overwrite Kova's change.`,
-    "Compare", "Load Kova's version (discard my changes)");
+    `Flintbox changed ${name} on disk, but the editor has unsaved changes. Saving now would overwrite Flintbox's change.`,
+    "Compare", "Load Flintbox's version (discard my changes)");
   if (pick === "Compare") {
     await vscode.window.showTextDocument(d);
     await vscode.commands.executeCommand("workbench.files.action.compareWithSaved");
@@ -236,18 +236,18 @@ async function showChange(url, sid, turn, file) {
   const r = await fetch(`${url}/api/sessions/${encodeURIComponent(sid)}/before?turn=${turn}&path=${encodeURIComponent(file)}`);
   if (!r.ok) {
     let t = r.statusText; try { t = (await r.json()).detail; } catch (_) { /* keep */ }
-    // FastAPI's own "Not Found" means the route is missing: the installed Kova is older than this extension.
-    if (r.status === 404 && t === "Not Found") t = "showing changes needs Kova 0.13.2 or later. Update Kova, then run 'Kova: Restart the Kova server'.";
+    // FastAPI's own "Not Found" means the route is missing: the installed Flintbox is older than this extension.
+    if (r.status === 404 && t === "Not Found") t = "showing changes needs Flintbox 0.13.2 or later. Update Flintbox, then run 'Flintbox: Restart the Flintbox server'.";
     throw new Error(t);
   }
   const before = await r.json();
-  const left = vscode.Uri.from({ scheme: "kova-proposed", path: "/" + path.basename(file), query: "before" + Date.now() });
+  const left = vscode.Uri.from({ scheme: "flintbox-proposed", path: "/" + path.basename(file), query: "before" + Date.now() });
   proposals.set(left.toString(), before.content);
   const right = fs.existsSync(file) ? vscode.Uri.file(file)
-    : vscode.Uri.from({ scheme: "kova-proposed", path: "/(deleted)", query: "gone" + Date.now() });
+    : vscode.Uri.from({ scheme: "flintbox-proposed", path: "/(deleted)", query: "gone" + Date.now() });
   if (!fs.existsSync(file)) proposals.set(right.toString(), "");
   await vscode.commands.executeCommand("vscode.diff", left, right,
-    `Kova's changes: ${path.basename(file)}${before.existed ? "" : " (new file)"}`, { preview: true });
+    `Flintbox's changes: ${path.basename(file)}${before.existed ? "" : " (new file)"}`, { preview: true });
 }
 
 // ---------------------------------------------------------------- the chat view
@@ -281,7 +281,7 @@ class ChatView {
       switch (m.type) {
         case "ready": {
           const c = cfg();
-          this.post({ type: "status", text: "Starting Kova…" });
+          this.post({ type: "status", text: "Starting Flintbox…" });
           const url = await ensureServer();
           this.post({ type: "init", url, workspace: workspaceDir(), hasFolder: !!(vscode.workspace.workspaceFolders || []).length,
             settings: { fileAccess: userSetting("fileAccess"), permissionMode: userSetting("permissionMode"), webAccess: userSetting("webAccess"),
@@ -300,7 +300,7 @@ class ChatView {
           break;
         }
         case "setting": if (PANEL_SETTINGS.has(m.key)) await cfg().update(m.key, m.value, vscode.ConfigurationTarget.Global); break;
-        case "toast": (m.error ? vscode.window.showErrorMessage : vscode.window.showInformationMessage)("Kova: " + m.text); break;
+        case "toast": (m.error ? vscode.window.showErrorMessage : vscode.window.showInformationMessage)("Flintbox: " + m.text); break;
         case "restart": stopServer(); this.post({ type: "reload" }); break;
         case "download": await vscode.env.openExternal(vscode.Uri.parse(DOWNLOAD_URL)); break;
         case "pickInstall": if (await pickInstallFolder()) { stopServer(); this.post({ type: "reload" }); } break;
@@ -309,32 +309,61 @@ class ChatView {
       if (m.type === "ready") this.post({ type: "fatal", text: e.message, notInstalled: e.code === "NOT_INSTALLED",
         windows: process.platform === "win32" });
       else if (m.id) reply({ error: e.message });
-      else vscode.window.showErrorMessage("Kova: " + e.message);
+      else vscode.window.showErrorMessage("Flintbox: " + e.message);
+    }
+  }
+}
+
+// Flintbox was called Kova until 0.14.0: the extension was kova.kova with kova.* settings. Take over the user's own
+// settings once, and offer to remove the old extension (two chat panels would start two servers).
+const LEGACY_SETTINGS = ["fileAccess", "permissionMode", "webAccess", "includeEditorContext", "saveBeforeSend", "installPath",
+  "serverUrl", "serverCommand"];
+
+async function migrateFromKova(ctx) {
+  if (!ctx.globalState.get("migratedFromKova")) {
+    const old = vscode.workspace.getConfiguration("kova"), cur = cfg();
+    for (const k of LEGACY_SETTINGS) {
+      const v = old.inspect(k)?.globalValue;
+      if (v === undefined || cur.inspect(k)?.globalValue !== undefined) continue;
+      // the old install folder is gone after the upgrade; Flintbox looks in its own default folder
+      if (k === "installPath" && /[\\/]Programs[\\/]Kova[\\/]?$/i.test(String(v))) continue;
+      try { await cur.update(k, v, vscode.ConfigurationTarget.Global); } catch (_) { /* not ours to set */ }
+    }
+    await ctx.globalState.update("migratedFromKova", true);
+  }
+  if (vscode.extensions.getExtension("kova.kova")) {
+    const pick = await vscode.window.showInformationMessage(
+      "Kova is now called Flintbox. The old Kova extension is still installed – remove it?", "Remove Kova", "Not now");
+    if (pick === "Remove Kova") {
+      await vscode.commands.executeCommand("workbench.extensions.uninstallExtension", "kova.kova");
+      const r = await vscode.window.showInformationMessage("Kova was removed. Reload the window to finish.", "Reload");
+      if (r === "Reload") vscode.commands.executeCommand("workbench.action.reloadWindow");
     }
   }
 }
 
 function activate(ctx) {
-  log = vscode.window.createOutputChannel("Kova");
+  migrateFromKova(ctx).catch(e => log && log.appendLine(`Migration from Kova: ${e.message}`));
+  log = vscode.window.createOutputChannel("Flintbox");
   const chat = new ChatView(ctx);
   ctx.subscriptions.push(
     log,
-    vscode.window.registerWebviewViewProvider("kova.chat", chat, { webviewOptions: { retainContextWhenHidden: true } }),
-    vscode.workspace.registerTextDocumentContentProvider("kova-proposed",
+    vscode.window.registerWebviewViewProvider("flintbox.chat", chat, { webviewOptions: { retainContextWhenHidden: true } }),
+    vscode.workspace.registerTextDocumentContentProvider("flintbox-proposed",
       { provideTextDocumentContent: uri => proposals.get(uri.toString()) ?? "" }),
-    vscode.commands.registerCommand("kova.newChat", () => chat.post({ type: "newChat" })),
-    vscode.commands.registerCommand("kova.history", () => chat.post({ type: "history" })),
-    vscode.commands.registerCommand("kova.askAboutSelection", async () => {
-      await vscode.commands.executeCommand("kova.chat.focus");
+    vscode.commands.registerCommand("flintbox.newChat", () => chat.post({ type: "newChat" })),
+    vscode.commands.registerCommand("flintbox.history", () => chat.post({ type: "history" })),
+    vscode.commands.registerCommand("flintbox.askAboutSelection", async () => {
+      await vscode.commands.executeCommand("flintbox.chat.focus");
       chat.post({ type: "focusInput" });
     }),
-    vscode.commands.registerCommand("kova.addProblems", async () => {
-      await vscode.commands.executeCommand("kova.chat.focus");
+    vscode.commands.registerCommand("flintbox.addProblems", async () => {
+      await vscode.commands.executeCommand("flintbox.chat.focus");
       chat.post({ type: "insertProblems" });
     }),
-    vscode.commands.registerCommand("kova.restartServer", () => { stopServer(); chat.post({ type: "reload" }); }),
-    vscode.commands.registerCommand("kova.showLog", () => log.show()),
-    vscode.commands.registerCommand("kova.downloadApp", () => vscode.env.openExternal(vscode.Uri.parse(DOWNLOAD_URL))),
+    vscode.commands.registerCommand("flintbox.restartServer", () => { stopServer(); chat.post({ type: "reload" }); }),
+    vscode.commands.registerCommand("flintbox.showLog", () => log.show()),
+    vscode.commands.registerCommand("flintbox.downloadApp", () => vscode.env.openExternal(vscode.Uri.parse(DOWNLOAD_URL))),
     { dispose: stopServer },
   );
 }

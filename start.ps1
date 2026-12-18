@@ -1,4 +1,4 @@
-# Kova launcher – installs the dependencies on first run (uv), then opens the UI.
+# Flintbox launcher – installs the dependencies on first run (uv), then opens the UI.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
@@ -6,4 +6,4 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     exit 1
 }
 uv sync --quiet
-uv run python -m kova @args
+uv run python -m flintbox @args
