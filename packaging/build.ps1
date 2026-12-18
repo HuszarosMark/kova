@@ -10,4 +10,6 @@ uv run pyinstaller packaging/kova.spec --noconfirm --distpath build/dist --workp
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup 6 not found (winget install JRSoftware.InnoSetup)" }
 & $iscc "/DAppVersion=$version" packaging\kova.iss
+uv run python packaging/vsix.py | Out-Null   # VS Code extension -> build\installer\kova-<version>.vsix
 Write-Host "Installer: build\installer\Kova-Setup-$version.exe"
+Write-Host "VS Code extension: build\installer\kova-$version.vsix"

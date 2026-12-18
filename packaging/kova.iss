@@ -2,7 +2,7 @@
 ; One installer, four programs (selectable): Kova, Kova RAG, Kova LoRA, Kova LLM Builder – they share one runtime folder.
 #define AppName "Kova"
 #ifndef AppVersion
-  #define AppVersion "0.12.0"
+  #define AppVersion "0.13.0"
 #endif
 
 [Setup]

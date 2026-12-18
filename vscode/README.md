@@ -1,0 +1,84 @@
+# Kova for VS Code
+
+Kova's agent as a chat panel in VS Code. It works with your local or open-weight models: it writes and edits code, runs PowerShell, searches the web and reads images, and your permission settings decide what it may do without asking.
+
+The extension is a thin client. It starts a headless Kova server from your installed Kova and talks to it over `127.0.0.1`. The models, providers, MCP servers, skills, memory and knowledge bases are the ones you set up in the Kova app.
+
+## Requirements
+
+- **Kova 0.13.0 or later**, installed. The default location is `%LOCALAPPDATA%\Programs\Kova`; set `kova.installPath` if yours is elsewhere.
+- A model set up in Kova (*Settings › Providers*, or the Kova engine).
+- To read images, a vision model. For a Kova engine model this means a GGUF with its `mmproj` projector loaded. A text-only model cannot read images.
+
+## Install
+
+1. Download `kova-<version>.vsix` from the Kova release.
+2. In VS Code, open the Extensions view, then **…** › **Install from VSIX…** and choose the file.
+   From a terminal you can run instead: `code --install-extension kova-0.13.0.vsix`
+3. Click the Kova icon in the activity bar.
+
+## Using it
+
+| | |
+|---|---|
+| **Working folder** | The open folder (the first one in a multi-root workspace). With no folder open, Kova works in your home folder. |
+| **Editor context** | With *Editor context* ticked, each message carries the open file's name, the cursor line and the selected text. The chat shows only what you typed. |
+| **Ask about the selection** | `Ctrl+Alt+K`, or right-click › *Kova: Ask about the selection*. |
+| **Problems** | The *Problems* button adds the open file's errors and warnings to your message. |
+| **Images** | Paste them (`Ctrl+V`), drop them on the panel, or use *Image*. |
+| **Approvals** | A file change opens as a diff (current ↔ proposed) before you decide. *Allow* runs it once, *Always in this chat* stops asking for that tool, *Deny* refuses it. Add a note to tell Kova why. |
+| **Changed files** | After each turn Kova lists the files it changed. Click one to open it. *Undo these changes* restores every file changed in that turn, and in later turns, to how it was before. |
+| **History** | The history button in the panel title lists the chats of the open folder. |
+
+Undo works through Kova's own file snapshots, not VS Code's `Ctrl+Z`: Kova writes the files to disk, so the editor's undo history does not contain its changes.
+
+## Settings
+
+The model, permission mode, file access and web switch are also in the panel's top bar. A change there applies to the current chat and becomes the default for new chats.
+
+| Setting | Default | |
+|---|---|---|
+| `kova.fileAccess` | `workspace` | `workspace`: files are created and changed only inside the working folder. `machine`: anywhere on this computer. |
+| `kova.permissionMode` | `ask` | `plan` (read only), `ask` (every change and command asks), `auto_edit` (changes inside the folder are applied, commands ask), `yolo` (nothing asks). |
+| `kova.webAccess` | `true` | Web search and reading web pages. Off: the web tools are not offered to the model at all. |
+| `kova.includeEditorContext` | `true` | Send the open file and selection with each message. |
+| `kova.installPath` | empty | Kova's install folder. |
+| `kova.serverUrl` | empty | Use a Kova server that is already running, for example the Kova app's own at `http://127.0.0.1:7860`, instead of starting one. |
+| `kova.serverCommand` | empty | For developers: a command that starts a headless Kova server, for example from source. `{port}` and `{pid}` are replaced. |
+
+### What "working folder only" means
+
+The server enforces the file-access setting, not the panel:
+
+- A file write or edit outside the folder is refused before it runs. It is not offered for approval.
+- **Commands always ask in `workspace` mode, even in YOLO.** A PowerShell command can write anywhere, and Kova cannot know beforehand what a command will touch. Approving the command is the boundary.
+- Reading is not limited: Kova may read files outside the folder (for example a library's source) in every mode.
+
+`machine` mode with `yolo` gives the model free rein over your account. Use it only with a model and a task you trust.
+
+## Commands
+
+| Command | |
+|---|---|
+| Kova: New chat | Starts a new chat in the working folder. |
+| Kova: Open an earlier chat | Lists the chats of this folder. |
+| Kova: Ask about the selection | Focuses the chat with the selection as context. |
+| Kova: Add problems of the open file to the chat | Same as the *Problems* button. |
+| Kova: Restart the Kova server | Stops the server and starts a new one. |
+| Kova: Show the server log | The server's output and startup errors. |
+
+## How it works
+
+When the panel first opens, the extension runs `Kova.exe --headless --port <free port> --parent-pid <VS Code>`. The server listens only on `127.0.0.1` and exits when VS Code closes. The chat uses the same HTTP and WebSocket API as the Kova app, and its chats are stored with Kova's other chats (in `~/.kova/kova.db`), so a VS Code chat can also be opened in the Kova app.
+
+The server accepts browser requests only from VS Code webviews (`vscode-webview://`) and from Kova's own pages, so other web pages cannot drive it.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| *Kova is not installed* | Install Kova 0.13.0 or later, or set `kova.installPath`. |
+| *The Kova server did not start* | Look at `%USERPROFILE%\.kova\logs\kova-headless.log`, and at *Kova: Show the server log*. An older Kova (before 0.13.0) has no headless mode and opens a window instead: update it. |
+| No models in the list | Set up a provider or an engine model in the Kova app first. |
+| The model ignores images or says it cannot see them | The model has no vision. Use a vision model with its `mmproj`. |
+| A command asks although the mode is YOLO | File access is `workspace`: see above. |

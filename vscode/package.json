@@ -1,0 +1,76 @@
+{
+  "name": "kova",
+  "displayName": "Kova",
+  "description": "Kova's agent in VS Code: chat with your local or open-weight models, edit code, run PowerShell, search the web, read images – with your permission settings.",
+  "version": "0.13.0",
+  "publisher": "kova",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "repository": { "type": "git", "url": "https://github.com/HuszarosMark/kova" },
+  "icon": "media/kova.png",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["AI", "Chat", "Programming Languages"],
+  "keywords": ["agent", "local llm", "llama.cpp", "ollama", "qwen", "mcp"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "kova", "title": "Kova", "icon": "media/kova.svg" }]
+    },
+    "views": {
+      "kova": [{ "type": "webview", "id": "kova.chat", "name": "Chat" }]
+    },
+    "commands": [
+      { "command": "kova.newChat", "title": "Kova: New chat", "icon": "$(add)" },
+      { "command": "kova.history", "title": "Kova: Open an earlier chat", "icon": "$(history)" },
+      { "command": "kova.askAboutSelection", "title": "Kova: Ask about the selection" },
+      { "command": "kova.addProblems", "title": "Kova: Add problems of the open file to the chat" },
+      { "command": "kova.restartServer", "title": "Kova: Restart the Kova server" },
+      { "command": "kova.showLog", "title": "Kova: Show the server log" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "kova.newChat", "when": "view == kova.chat", "group": "navigation@1" },
+        { "command": "kova.history", "when": "view == kova.chat", "group": "navigation@2" }
+      ],
+      "editor/context": [
+        { "command": "kova.askAboutSelection", "when": "editorHasSelection", "group": "kova@1" }
+      ]
+    },
+    "keybindings": [
+      { "command": "kova.askAboutSelection", "key": "ctrl+alt+k", "when": "editorTextFocus" }
+    ],
+    "configuration": {
+      "title": "Kova",
+      "properties": {
+        "kova.fileAccess": {
+          "type": "string",
+          "enum": ["workspace", "machine"],
+          "enumDescriptions": [
+            "Files can be created and changed only inside the open folder. Commands always ask, because a command can write anywhere.",
+            "Files anywhere on this computer (changes outside the folder still ask unless the permission mode is YOLO)."
+          ],
+          "default": "workspace",
+          "description": "Where Kova may create and change files."
+        },
+        "kova.permissionMode": {
+          "type": "string",
+          "enum": ["plan", "ask", "auto_edit", "yolo"],
+          "enumDescriptions": [
+            "Read only: Kova makes a plan for you to approve.",
+            "Every file change and command waits for your approval (shown as a diff).",
+            "File changes inside the folder are applied; commands ask.",
+            "Everything runs without asking (still limited by File access)."
+          ],
+          "default": "ask",
+          "description": "How much Kova may do without asking."
+        },
+        "kova.webAccess": { "type": "boolean", "default": true, "description": "Allow web search and reading web pages." },
+        "kova.includeEditorContext": { "type": "boolean", "default": true, "description": "Send the open file's name and the selected text with each message." },
+        "kova.installPath": { "type": "string", "default": "", "description": "Kova's install folder. Empty: %LOCALAPPDATA%\\Programs\\Kova." },
+        "kova.serverUrl": { "type": "string", "default": "", "description": "Use an already running Kova server (e.g. http://127.0.0.1:7860) instead of starting one." },
+        "kova.serverCommand": { "type": "string", "default": "", "description": "Advanced: command that starts a headless Kova server (for running Kova from source). {port} and {pid} are replaced." }
+      }
+    }
+  }
+}
