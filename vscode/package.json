@@ -2,13 +2,17 @@
   "name": "kova",
   "displayName": "Kova",
   "description": "Kova's agent in VS Code: chat with your local or open-weight models, edit code, run PowerShell, search the web, read images – with your permission settings.",
-  "version": "0.13.5",
+  "version": "0.13.6",
   "publisher": "kova",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE.txt",
+  "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/HuszarosMark/kova" },
   "icon": "media/kova.png",
   "engines": { "vscode": "^1.90.0" },
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "Kova runs commands and changes files in the open folder." },
+    "virtualWorkspaces": false
+  },
   "categories": ["AI", "Chat", "Programming Languages"],
   "keywords": ["agent", "local llm", "llama.cpp", "ollama", "qwen", "mcp"],
   "main": "./extension.js",
@@ -45,6 +49,7 @@
       "properties": {
         "kova.fileAccess": {
           "type": "string",
+          "scope": "application",
           "enum": ["workspace", "machine"],
           "enumDescriptions": [
             "Files can be created and changed only inside the open folder. Commands that leave the folder or are risky ask, even in YOLO.",
@@ -55,6 +60,7 @@
         },
         "kova.permissionMode": {
           "type": "string",
+          "scope": "application",
           "enum": ["plan", "ask", "auto_edit", "yolo"],
           "enumDescriptions": [
             "Read only: Kova makes a plan for you to approve.",
@@ -65,12 +71,12 @@
           "default": "ask",
           "description": "How much Kova may do without asking."
         },
-        "kova.webAccess": { "type": "boolean", "default": true, "description": "Allow web search and reading web pages." },
+        "kova.webAccess": { "type": "boolean", "scope": "application", "default": true, "description": "Allow web search and reading web pages." },
         "kova.includeEditorContext": { "type": "boolean", "default": true, "description": "Send the open file's name and the selected text with each message." },
         "kova.saveBeforeSend": { "type": "boolean", "default": true, "description": "Save unsaved files of the open folder before each message. Kova reads and changes the files on disk, so unsaved editor changes would be invisible to it, and saving them later would overwrite its changes." },
-        "kova.installPath": { "type": "string", "default": "", "description": "Kova's install folder. Empty: %LOCALAPPDATA%\\Programs\\Kova." },
-        "kova.serverUrl": { "type": "string", "default": "", "description": "Use an already running Kova server (e.g. http://127.0.0.1:7860) instead of starting one." },
-        "kova.serverCommand": { "type": "string", "default": "", "description": "Advanced: command that starts a headless Kova server (for running Kova from source). {port} and {pid} are replaced." }
+        "kova.installPath": { "type": "string", "scope": "machine", "default": "", "description": "Kova's install folder. Empty: %LOCALAPPDATA%\\Programs\\Kova." },
+        "kova.serverUrl": { "type": "string", "scope": "machine", "default": "", "description": "Use an already running Kova server (e.g. http://127.0.0.1:7860) instead of starting one." },
+        "kova.serverCommand": { "type": "string", "scope": "machine", "default": "", "description": "Advanced: command that starts a headless Kova server (for running Kova from source). {port} and {pid} are replaced." }
       }
     }
   }
